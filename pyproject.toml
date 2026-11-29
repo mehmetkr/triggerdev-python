@@ -4,14 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "triggerdev"
-version = "0.0.0"
+dynamic = ["version"]
 description = "The first fully typed Python SDK for the Trigger.dev management API"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Mehmet Karaoglu" }]
+keywords = ["triggerdev", "trigger.dev", "sdk", "api", "background-jobs"]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -19,6 +20,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -44,8 +46,21 @@ dev = [
     "respx>=0.21",
 ]
 
+[tool.hatch.version]
+path = "src/triggerdev/_version.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/triggerdev"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/spec",
+    "/tests",
+    "uv.lock",
+]
 
 [tool.ruff]
 line-length = 120
