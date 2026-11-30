@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
-from triggerdev.types.shared import _ApiModel
+from triggerdev._models import _ApiModel
 
 
 class ScheduleGenerator(_ApiModel):
