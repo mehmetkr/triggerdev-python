@@ -352,7 +352,7 @@ class AsyncBaseClient:
 
     @staticmethod
     def _make_status_error(response: httpx2.Response) -> APIStatusError:
-        return BaseClient._make_status_error(response)
+        return BaseClient._make_status_error(response)  # pyright: ignore[reportPrivateUsage]
 
     @property
     def is_closed(self) -> bool:
