@@ -1,27 +1,24 @@
 # triggerdev
 
+[![PyPI](https://img.shields.io/pypi/v/triggerdev)](https://pypi.org/project/triggerdev/)
 [![CI](https://github.com/mehmetkr/triggerdev-python/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetkr/triggerdev-python/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/mehmetkr/triggerdev-python/blob/main/LICENSE)
 
-The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic models generated from the OpenAPI spec, covering 22 Tier 1 endpoints across tasks, runs, and schedules.
-
-> **Status:** Under active development. Not yet published to PyPI.
+The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic models generated from the OpenAPI spec, covering tasks, runs, and schedules.
 
 ## Installation
 
 Requires Python 3.10 or later.
 
-The package is not yet on PyPI. Install directly from GitHub:
-
 ```sh
-uv add git+https://github.com/mehmetkr/triggerdev-python.git
+uv add triggerdev
 ```
 
 Or with pip:
 
 ```sh
-pip install git+https://github.com/mehmetkr/triggerdev-python.git
+pip install triggerdev
 ```
 
 ## Getting started
@@ -129,7 +126,7 @@ with Client() as client:
 
 ## Contributing
 
-Contributions are welcome. A contributing guide will be added before the first release.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
