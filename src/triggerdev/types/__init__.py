@@ -47,7 +47,6 @@ from triggerdev.types.shared import (
     RunTags,
     SerializedError,
     TriggerFunction,
-    _ApiModel,
 )
 from triggerdev.types.tasks import (
     BatchTriggerTaskRequestBodyItem,
@@ -107,5 +106,4 @@ __all__ = [
     "TriggerTaskResponse",
     "UpdateMetadataResponse",
     "UpdateScheduleOptions",
-    "_ApiModel",
 ]

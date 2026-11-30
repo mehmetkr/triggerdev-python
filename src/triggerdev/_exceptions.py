@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    import httpx
+    import httpx2
 
 
 class TriggerDevError(Exception):
@@ -21,14 +21,14 @@ class TriggerDevError(Exception):
 class APIError(TriggerDevError):
     """An error from the Trigger.dev API."""
 
-    request: httpx.Request
+    request: httpx2.Request
     body: object | None
 
     def __init__(
         self,
         message: str,
         *,
-        request: httpx.Request,
+        request: httpx2.Request,
         body: object | None,
     ) -> None:
         super().__init__(message)
@@ -39,14 +39,14 @@ class APIError(TriggerDevError):
 class APIStatusError(APIError):
     """An HTTP error response from the API."""
 
-    response: httpx.Response
+    response: httpx2.Response
     status_code: int
 
     def __init__(
         self,
         message: str,
         *,
-        response: httpx.Response,
+        response: httpx2.Response,
         body: object | None,
     ) -> None:
         super().__init__(
@@ -119,7 +119,7 @@ class ServiceUnavailableError(InternalServerError):
 class APIConnectionError(APIError):
     """Failed to connect to the API."""
 
-    def __init__(self, *, request: httpx.Request) -> None:
+    def __init__(self, *, request: httpx2.Request) -> None:
         super().__init__(
             "Connection error.",
             request=request,
@@ -130,7 +130,7 @@ class APIConnectionError(APIError):
 class APITimeoutError(APIConnectionError):
     """The request timed out."""
 
-    def __init__(self, *, request: httpx.Request) -> None:
+    def __init__(self, *, request: httpx2.Request) -> None:
         super().__init__(request=request)
         self.message = "Request timed out."
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import httpx
+import httpx2
 import respx
 
 from triggerdev.types.tasks import (
@@ -20,7 +20,7 @@ class TestTasksTrigger:
     @respx.mock
     def test_trigger_basic(self, client: Client) -> None:
         route = respx.post("https://api.trigger.dev/api/v1/tasks/my-task/trigger").mock(
-            return_value=httpx.Response(200, json={"id": "run_1234"})
+            return_value=httpx2.Response(200, json={"id": "run_1234"})
         )
         result = client.tasks.trigger("my-task", payload={"message": "hello"})
         assert isinstance(result, TriggerTaskResponse)
@@ -35,7 +35,7 @@ class TestTasksTrigger:
     @respx.mock
     def test_trigger_with_options(self, client: Client) -> None:
         route = respx.post("https://api.trigger.dev/api/v1/tasks/my-task/trigger").mock(
-            return_value=httpx.Response(200, json={"id": "run_5678"})
+            return_value=httpx2.Response(200, json={"id": "run_5678"})
         )
         result = client.tasks.trigger(
             "my-task",
@@ -52,7 +52,7 @@ class TestTasksTrigger:
     @respx.mock
     def test_trigger_empty_payload(self, client: Client) -> None:
         respx.post("https://api.trigger.dev/api/v1/tasks/my-task/trigger").mock(
-            return_value=httpx.Response(200, json={"id": "run_0"})
+            return_value=httpx2.Response(200, json={"id": "run_0"})
         )
         result = client.tasks.trigger("my-task")
         assert result.id == "run_0"
@@ -62,7 +62,7 @@ class TestTasksBatchTrigger:
     @respx.mock
     def test_batch_trigger_by_task_id(self, client: Client) -> None:
         route = respx.post("https://api.trigger.dev/api/v1/tasks/my-task/batch").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={"batchId": "batch_1", "runs": ["run_1", "run_2"]},
             )
@@ -79,7 +79,7 @@ class TestTasksBatchTrigger:
     @respx.mock
     def test_batch_trigger_multi_task(self, client: Client) -> None:
         route = respx.post("https://api.trigger.dev/api/v1/tasks/batch").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={"batchId": "batch_2", "runs": ["run_3"]},
             )

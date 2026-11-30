@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import httpx
+import httpx2
 import pytest
 import respx
 
@@ -31,5 +31,5 @@ def client(api_key: str, base_url: str) -> Client:
 
 
 @pytest.fixture()
-def mock_response() -> httpx.Response:
-    return httpx.Response(200, json={"id": "run_1234"})
+def mock_response() -> httpx2.Response:
+    return httpx2.Response(200, json={"id": "run_1234"})

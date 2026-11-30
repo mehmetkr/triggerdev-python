@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import httpx
+import httpx2
 import pytest
 import respx
 
@@ -39,7 +39,7 @@ class TestRunsList:
     @respx.mock
     def test_list_basic(self, client: Client) -> None:
         route = respx.get("https://api.trigger.dev/api/v1/runs").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "data": [
@@ -67,7 +67,7 @@ class TestRunsList:
     @respx.mock
     def test_list_with_status_filter(self, client: Client) -> None:
         route = respx.get("https://api.trigger.dev/api/v1/runs").mock(
-            return_value=httpx.Response(200, json={"data": []})
+            return_value=httpx2.Response(200, json={"data": []})
         )
         client.runs.list(status=["QUEUED", "EXECUTING"])
         request = route.calls[0].request
@@ -77,7 +77,7 @@ class TestRunsList:
     @respx.mock
     def test_list_with_pagination(self, client: Client) -> None:
         route = respx.get("https://api.trigger.dev/api/v1/runs").mock(
-            return_value=httpx.Response(200, json={"data": []})
+            return_value=httpx2.Response(200, json={"data": []})
         )
         client.runs.list(page_size=10, cursor_after="run_100")
         request = route.calls[0].request
@@ -88,7 +88,7 @@ class TestRunsList:
     @respx.mock
     def test_list_with_created_at_period(self, client: Client) -> None:
         route = respx.get("https://api.trigger.dev/api/v1/runs").mock(
-            return_value=httpx.Response(200, json={"data": []})
+            return_value=httpx2.Response(200, json={"data": []})
         )
         client.runs.list(created_at_period="30d")
         request = route.calls[0].request
@@ -100,7 +100,7 @@ class TestRunsRetrieve:
     @respx.mock
     def test_retrieve(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            return_value=httpx.Response(200, json=RETRIEVE_RUN_RESPONSE)
+            return_value=httpx2.Response(200, json=RETRIEVE_RUN_RESPONSE)
         )
         result = client.runs.retrieve("run_1234")
         assert isinstance(result, RetrieveRunResponse)
@@ -110,7 +110,7 @@ class TestRunsRetrieve:
     @respx.mock
     def test_retrieve_not_found(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_bad").mock(
-            return_value=httpx.Response(404, json={"error": "Run not found"})
+            return_value=httpx2.Response(404, json={"error": "Run not found"})
         )
         with pytest.raises(NotFoundError):
             client.runs.retrieve("run_bad")
@@ -120,7 +120,7 @@ class TestRunsResult:
     @respx.mock
     def test_result_success(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v1/runs/run_1234/result").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "ok": True,
@@ -140,7 +140,7 @@ class TestRunsResult:
     @respx.mock
     def test_result_failure(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v1/runs/run_bad/result").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "ok": False,
@@ -158,7 +158,7 @@ class TestRunsReplay:
     @respx.mock
     def test_replay_no_overrides(self, client: Client) -> None:
         route = respx.post("https://api.trigger.dev/api/v1/runs/run_1234/replay").mock(
-            return_value=httpx.Response(200, json={"id": "run_5678"})
+            return_value=httpx2.Response(200, json={"id": "run_5678"})
         )
         result = client.runs.replay("run_1234")
         assert result.id == "run_5678"
@@ -169,7 +169,7 @@ class TestRunsReplay:
         import json
 
         route = respx.post("https://api.trigger.dev/api/v1/runs/run_1234/replay").mock(
-            return_value=httpx.Response(200, json={"id": "run_9999"})
+            return_value=httpx2.Response(200, json={"id": "run_9999"})
         )
         result = client.runs.replay(
             "run_1234",
@@ -188,7 +188,7 @@ class TestRunsCancel:
     @respx.mock
     def test_cancel(self, client: Client) -> None:
         respx.post("https://api.trigger.dev/api/v2/runs/run_1234/cancel").mock(
-            return_value=httpx.Response(200, json={"id": "run_1234"})
+            return_value=httpx2.Response(200, json={"id": "run_1234"})
         )
         result = client.runs.cancel("run_1234")
         assert result.id == "run_1234"
@@ -198,7 +198,7 @@ class TestRunsReschedule:
     @respx.mock
     def test_reschedule_with_delay_string(self, client: Client) -> None:
         respx.post("https://api.trigger.dev/api/v1/runs/run_1234/reschedule").mock(
-            return_value=httpx.Response(200, json=RETRIEVE_RUN_RESPONSE)
+            return_value=httpx2.Response(200, json=RETRIEVE_RUN_RESPONSE)
         )
         result = client.runs.reschedule("run_1234", delay="1h30m")
         assert isinstance(result, RetrieveRunResponse)
@@ -209,7 +209,7 @@ class TestRunsReschedule:
         from datetime import datetime, timezone
 
         route = respx.post("https://api.trigger.dev/api/v1/runs/run_1234/reschedule").mock(
-            return_value=httpx.Response(200, json=RETRIEVE_RUN_RESPONSE)
+            return_value=httpx2.Response(200, json=RETRIEVE_RUN_RESPONSE)
         )
         dt = datetime(2026, 12, 1, 15, 30, 0, tzinfo=timezone.utc)
         result = client.runs.reschedule("run_1234", delay=dt)
@@ -224,7 +224,7 @@ class TestRunsUpdateMetadata:
         import json
 
         route = respx.put("https://api.trigger.dev/api/v1/runs/run_1234/metadata").mock(
-            return_value=httpx.Response(200, json={"metadata": {"key": "value"}})
+            return_value=httpx2.Response(200, json={"metadata": {"key": "value"}})
         )
         result = client.runs.update_metadata("run_1234", metadata={"key": "value"})
         assert result.metadata == {"key": "value"}
@@ -238,7 +238,7 @@ class TestRunsAddTags:
         import json
 
         route = respx.post("https://api.trigger.dev/api/v1/runs/run_1234/tags").mock(
-            return_value=httpx.Response(200, json={"message": "Successfully set 2 new tags."})
+            return_value=httpx2.Response(200, json={"message": "Successfully set 2 new tags."})
         )
         result = client.runs.add_tags("run_1234", tags=["tag-1", "tag-2"])
         assert "Successfully" in result.message
@@ -248,7 +248,7 @@ class TestRunsAddTags:
     @respx.mock
     def test_add_single_tag_as_string(self, client: Client) -> None:
         respx.post("https://api.trigger.dev/api/v1/runs/run_1234/tags").mock(
-            return_value=httpx.Response(200, json={"message": "Successfully set 1 new tags."})
+            return_value=httpx2.Response(200, json={"message": "Successfully set 1 new tags."})
         )
         result = client.runs.add_tags("run_1234", tags="single-tag")
         assert result.message is not None
@@ -258,7 +258,7 @@ class TestRunsEvents:
     @respx.mock
     def test_events(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v1/runs/run_1234/events").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "events": [
@@ -285,7 +285,7 @@ class TestRunsTrace:
     @respx.mock
     def test_trace_tree(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v1/runs/run_1234/trace").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "trace": {
@@ -306,7 +306,7 @@ class TestRunsTrace:
     @respx.mock
     def test_trace_paged(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v1/runs/run_1234/trace").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 200,
                 json={
                     "data": [{"id": "span_1", "message": "hello"}],

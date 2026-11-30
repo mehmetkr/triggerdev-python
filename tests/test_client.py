@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from unittest.mock import patch
 
-import httpx
+import httpx2
 import pytest
 import respx
 
@@ -62,14 +62,14 @@ class TestClientConstructor:
 
     def test_default_timeout(self) -> None:
         client = Client(api_key="tr_dev_sk_test")
-        assert client.timeout == httpx.Timeout(60.0)
+        assert client.timeout == httpx2.Timeout(60.0)
 
     def test_custom_timeout_float(self) -> None:
         client = Client(api_key="tr_dev_sk_test", timeout=30.0)
-        assert client.timeout == httpx.Timeout(30.0)
+        assert client.timeout == httpx2.Timeout(30.0)
 
     def test_custom_timeout_object(self) -> None:
-        t = httpx.Timeout(10.0, connect=5.0)
+        t = httpx2.Timeout(10.0, connect=5.0)
         client = Client(api_key="tr_dev_sk_test", timeout=t)
         assert client.timeout == t
 
@@ -93,7 +93,7 @@ class TestClientContextManager:
         assert client.is_closed
 
     def test_custom_http_client_not_closed(self) -> None:
-        http_client = httpx.Client()
+        http_client = httpx2.Client()
         client = Client(api_key="tr_dev_sk_test", http_client=http_client)
         client.close()
         assert not http_client.is_closed
@@ -104,7 +104,7 @@ class TestClientAuth:
     @respx.mock
     def test_auth_header_sent(self, client: Client) -> None:
         route = respx.get("https://api.trigger.dev/api/v1/timezones").mock(
-            return_value=httpx.Response(200, json={"timezones": []})
+            return_value=httpx2.Response(200, json={"timezones": []})
         )
         client.schedules.timezones()
         assert route.called
@@ -132,7 +132,7 @@ class TestErrorMapping:
     @respx.mock
     def test_status_code_to_exception(self, client: Client, status: int, exc_cls: type) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            return_value=httpx.Response(status, json={"error": "test error"})
+            return_value=httpx2.Response(status, json={"error": "test error"})
         )
         with pytest.raises(exc_cls):
             client.runs.retrieve("run_1234")
@@ -140,7 +140,7 @@ class TestErrorMapping:
     @respx.mock
     def test_unknown_4xx_raises_api_status_error(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            return_value=httpx.Response(418, json={"error": "I'm a teapot"})
+            return_value=httpx2.Response(418, json={"error": "I'm a teapot"})
         )
         with pytest.raises(APIStatusError) as exc_info:
             client.runs.retrieve("run_1234")
@@ -149,7 +149,7 @@ class TestErrorMapping:
     @respx.mock
     def test_error_body_parsed(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            return_value=httpx.Response(404, json={"error": "Run not found"})
+            return_value=httpx2.Response(404, json={"error": "Run not found"})
         )
         with pytest.raises(NotFoundError) as exc_info:
             client.runs.retrieve("run_1234")
@@ -159,7 +159,7 @@ class TestErrorMapping:
     @respx.mock
     def test_non_json_error_body(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 502,
                 content=b"<html>Bad Gateway</html>",
                 headers={"content-type": "text/html"},
@@ -173,14 +173,14 @@ class TestErrorMapping:
     @respx.mock
     def test_connection_error(self, client: Client) -> None:
         respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
-            side_effect=httpx.ConnectError("Connection refused")
+            side_effect=httpx2.ConnectError("Connection refused")
         )
         with pytest.raises(APIConnectionError):
             client.runs.retrieve("run_1234")
 
     @respx.mock
     def test_timeout_error(self, client: Client) -> None:
-        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(side_effect=httpx.ReadTimeout("Read timed out"))
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(side_effect=httpx2.ReadTimeout("Read timed out"))
         with pytest.raises(APITimeoutError):
             client.runs.retrieve("run_1234")
 

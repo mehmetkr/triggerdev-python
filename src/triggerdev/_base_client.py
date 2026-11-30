@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any, TypeVar, cast, overload
 
-import httpx
+import httpx2
 from pydantic import BaseModel
 
 from triggerdev._exceptions import (
@@ -27,7 +27,7 @@ from triggerdev._exceptions import (
 )
 
 DEFAULT_BASE_URL = "https://api.trigger.dev"
-DEFAULT_TIMEOUT = httpx.Timeout(60.0)
+DEFAULT_TIMEOUT = httpx2.Timeout(60.0)
 DEFAULT_MAX_RETRIES = 0
 
 _ModelT = TypeVar("_ModelT", bound=BaseModel)
@@ -45,10 +45,10 @@ class BaseClient:
 
     api_key: str
     base_url: str
-    timeout: httpx.Timeout
+    timeout: httpx2.Timeout
     max_retries: int
 
-    _client: httpx.Client
+    _client: httpx2.Client
     _owns_client: bool
 
     def __init__(
@@ -56,9 +56,9 @@ class BaseClient:
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         max_retries: int | None = None,
-        http_client: httpx.Client | None = None,
+        http_client: httpx2.Client | None = None,
         default_headers: dict[str, str] | None = None,
     ) -> None:
         resolved_key = api_key or os.environ.get("TRIGGER_SECRET_KEY")
@@ -74,7 +74,7 @@ class BaseClient:
         if timeout is None:
             self.timeout = DEFAULT_TIMEOUT
         elif isinstance(timeout, (int, float)):
-            self.timeout = httpx.Timeout(float(timeout))
+            self.timeout = httpx2.Timeout(float(timeout))
         else:
             self.timeout = timeout
 
@@ -86,7 +86,7 @@ class BaseClient:
             self._client = http_client
             self._owns_client = False
         else:
-            self._client = httpx.Client(timeout=self.timeout)
+            self._client = httpx2.Client(timeout=self.timeout)
             self._owns_client = True
 
     @overload
@@ -154,10 +154,10 @@ class BaseClient:
                 params=params,
                 headers=headers,
             )
-        except httpx.TimeoutException as exc:
-            raise APITimeoutError(request=httpx.Request(method, url)) from exc
-        except httpx.TransportError as exc:
-            raise APIConnectionError(request=httpx.Request(method, url)) from exc
+        except httpx2.TimeoutException as exc:
+            raise APITimeoutError(request=httpx2.Request(method, url)) from exc
+        except httpx2.TransportError as exc:
+            raise APIConnectionError(request=httpx2.Request(method, url)) from exc
 
         if not response.is_success:
             raise self._make_status_error(response)
@@ -173,7 +173,7 @@ class BaseClient:
         return cast_to.model_validate(data)
 
     @staticmethod
-    def _make_status_error(response: httpx.Response) -> APIStatusError:
+    def _make_status_error(response: httpx2.Response) -> APIStatusError:
         body: dict[str, Any] | None
         try:
             raw: object = response.json()

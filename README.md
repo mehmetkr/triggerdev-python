@@ -121,7 +121,7 @@ with Client() as client:
 ## Requirements
 
 - Python 3.10+
-- [httpx](https://www.python-httpx.org/) (installed automatically)
+- [httpx2](https://github.com/pydantic/httpx2) (installed automatically)
 - [pydantic](https://docs.pydantic.dev/) v2 (installed automatically)
 
 ## Contributing
