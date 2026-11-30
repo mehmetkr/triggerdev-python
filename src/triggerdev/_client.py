@@ -11,7 +11,7 @@ from triggerdev.resources.schedules import Schedules
 from triggerdev.resources.tasks import Tasks
 
 if TYPE_CHECKING:
-    import httpx
+    import httpx2
 
 
 class Client(BaseClient):
@@ -22,9 +22,9 @@ class Client(BaseClient):
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         max_retries: int | None = None,
-        http_client: httpx.Client | None = None,
+        http_client: httpx2.Client | None = None,
         default_headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(

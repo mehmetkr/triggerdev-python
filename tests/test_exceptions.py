@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import httpx
+import httpx2
 import pytest
 
 from triggerdev._exceptions import (
@@ -25,12 +25,12 @@ from triggerdev._exceptions import (
 )
 
 
-def _make_request() -> httpx.Request:
-    return httpx.Request("GET", "https://api.trigger.dev/api/v1/runs")
+def _make_request() -> httpx2.Request:
+    return httpx2.Request("GET", "https://api.trigger.dev/api/v1/runs")
 
 
-def _make_response(status_code: int, headers: dict[str, str] | None = None) -> httpx.Response:
-    return httpx.Response(
+def _make_response(status_code: int, headers: dict[str, str] | None = None) -> httpx2.Response:
+    return httpx2.Response(
         status_code,
         request=_make_request(),
         headers=headers or {},
