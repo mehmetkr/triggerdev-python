@@ -6,13 +6,13 @@ from typing import Any
 
 from pydantic import Field
 
+from triggerdev._models import _ApiModel
 from triggerdev.types.shared import (
     TTL,
     Delay,
     Machine,
     QueueOptions,
     RunTags,
-    _ApiModel,
 )
 
 

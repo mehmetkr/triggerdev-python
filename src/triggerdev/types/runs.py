@@ -6,7 +6,8 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from triggerdev.types.shared import TTL, SerializedError, TriggerFunction, _ApiModel
+from triggerdev._models import _ApiModel
+from triggerdev.types.shared import TTL, SerializedError, TriggerFunction
 
 RunStatus = Literal[
     "PENDING_VERSION",

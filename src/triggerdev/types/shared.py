@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from triggerdev._models import _ApiModel
 
 RunTag = Annotated[str, Field(max_length=128)]
 """A single run tag, up to 128 characters."""
@@ -36,12 +38,6 @@ TriggerFunction = Literal[
     "batchTriggerAndWait",
 ]
 """How the run was triggered."""
-
-
-class _ApiModel(BaseModel):
-    """Base for all Trigger.dev API models."""
-
-    model_config = ConfigDict(populate_by_name=True)
 
 
 class QueueOptions(_ApiModel):
@@ -113,5 +109,4 @@ __all__ = [
     "RunTags",
     "SerializedError",
     "TriggerFunction",
-    "_ApiModel",
 ]

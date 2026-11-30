@@ -9,7 +9,7 @@ description = "The first fully typed Python SDK for the Trigger.dev management A
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-authors = [{ name = "Mehmet Karaoglu" }]
+authors = [{ name = "Mehmet Karaoglu", email = "mehmetkaraoglu2022@gmail.com" }]
 keywords = ["triggerdev", "trigger.dev", "sdk", "api", "background-jobs"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -22,6 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
+    "Operating System :: OS Independent",
 ]
 dependencies = [
     "httpx2>=2.0.0,<3",
