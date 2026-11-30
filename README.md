@@ -126,8 +126,8 @@ with Client() as client:
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/mehmetkr/triggerdev-python/blob/main/CONTRIBUTING.md) for guidelines.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/mehmetkr/triggerdev-python/blob/main/LICENSE)
