@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import random
 import time
 from typing import Any, TypeVar, cast, overload
 
@@ -29,35 +28,12 @@ from triggerdev._exceptions import (
     TriggerDevError,
     UnprocessableEntityError,
 )
+from triggerdev._retry import DEFAULT_MAX_RETRIES, calculate_retry_delay, should_retry_status
 
 logger = logging.getLogger("triggerdev")
 
 DEFAULT_BASE_URL = "https://api.trigger.dev"
 DEFAULT_TIMEOUT = httpx2.Timeout(60.0)
-DEFAULT_MAX_RETRIES = 2
-INITIAL_RETRY_DELAY = 0.5
-MAX_RETRY_DELAY = 8.0
-MAX_RETRY_AFTER = 60.0
-
-_RETRYABLE_STATUS_CODES = {408, 429}
-
-
-def _should_retry_status(status_code: int) -> bool:
-    return status_code in _RETRYABLE_STATUS_CODES or status_code >= 500
-
-
-def _calculate_retry_delay(
-    attempt: int,
-    retry_after: float | None = None,
-) -> float | None:
-    """Return seconds to sleep, or None if the server-requested delay exceeds the cap."""
-    if retry_after is not None and retry_after > MAX_RETRY_AFTER:
-        return None
-    if retry_after is not None and retry_after > 0:
-        return retry_after
-    jitter = 1.0 - 0.25 * random.random()
-    delay: float = min(INITIAL_RETRY_DELAY * (2**attempt), MAX_RETRY_DELAY) * jitter
-    return delay
 
 
 _ModelT = TypeVar("_ModelT", bound=BaseModel)
@@ -192,7 +168,7 @@ class BaseClient:
                 if attempt >= retries:
                     raise APITimeoutError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
-                delay = _calculate_retry_delay(attempt)
+                delay = calculate_retry_delay(attempt)
                 if delay is not None:
                     time.sleep(delay)
                 continue
@@ -200,14 +176,14 @@ class BaseClient:
                 if attempt >= retries:
                     raise APIConnectionError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
-                delay = _calculate_retry_delay(attempt)
+                delay = calculate_retry_delay(attempt)
                 if delay is not None:
                     time.sleep(delay)
                 continue
 
-            if not response.is_success and _should_retry_status(response.status_code) and attempt < retries:
+            if not response.is_success and should_retry_status(response.status_code) and attempt < retries:
                 retry_after = self._make_status_error(response).retry_after
-                delay = _calculate_retry_delay(attempt, retry_after=retry_after)
+                delay = calculate_retry_delay(attempt, retry_after=retry_after)
                 if delay is None:
                     raise self._make_status_error(response)
                 logger.debug(
@@ -404,7 +380,7 @@ class AsyncBaseClient:
                 if attempt >= retries:
                     raise APITimeoutError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
-                delay = _calculate_retry_delay(attempt)
+                delay = calculate_retry_delay(attempt)
                 if delay is not None:
                     await asyncio.sleep(delay)
                 continue
@@ -412,14 +388,14 @@ class AsyncBaseClient:
                 if attempt >= retries:
                     raise APIConnectionError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
-                delay = _calculate_retry_delay(attempt)
+                delay = calculate_retry_delay(attempt)
                 if delay is not None:
                     await asyncio.sleep(delay)
                 continue
 
-            if not response.is_success and _should_retry_status(response.status_code) and attempt < retries:
+            if not response.is_success and should_retry_status(response.status_code) and attempt < retries:
                 retry_after = self._make_status_error(response).retry_after
-                delay = _calculate_retry_delay(attempt, retry_after=retry_after)
+                delay = calculate_retry_delay(attempt, retry_after=retry_after)
                 if delay is None:
                     raise self._make_status_error(response)
                 logger.debug(

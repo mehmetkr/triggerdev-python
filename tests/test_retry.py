@@ -9,19 +9,19 @@ import pytest
 import respx
 
 from triggerdev import AsyncClient, Client
-from triggerdev._base_client import (
-    INITIAL_RETRY_DELAY,
-    MAX_RETRY_AFTER,
-    MAX_RETRY_DELAY,
-    _calculate_retry_delay,
-    _should_retry_status,
-)
 from triggerdev._exceptions import (
     APIConnectionError,
     APIStatusError,
     InternalServerError,
     RateLimitError,
     ServiceUnavailableError,
+)
+from triggerdev._retry import (
+    INITIAL_RETRY_DELAY,
+    MAX_RETRY_AFTER,
+    MAX_RETRY_DELAY,
+    calculate_retry_delay,
+    should_retry_status,
 )
 
 _SUCCESS_RUN_JSON: dict[str, object] = {
@@ -38,103 +38,103 @@ _SUCCESS_RUN_JSON: dict[str, object] = {
 class TestShouldRetryStatus:
     def test_retryable_status_codes(self) -> None:
         for code in (408, 429, 500, 502, 503, 504):
-            assert _should_retry_status(code) is True, f"{code} should be retryable"
+            assert should_retry_status(code) is True, f"{code} should be retryable"
 
     def test_non_retryable_status_codes(self) -> None:
         for code in (400, 401, 403, 404, 409, 413, 422):
-            assert _should_retry_status(code) is False, f"{code} should not be retryable"
+            assert should_retry_status(code) is False, f"{code} should not be retryable"
 
     def test_all_5xx_retryable(self) -> None:
         for code in (500, 501, 502, 503, 504, 505, 511, 599):
-            assert _should_retry_status(code) is True, f"{code} should be retryable"
+            assert should_retry_status(code) is True, f"{code} should be retryable"
 
     def test_2xx_not_retryable(self) -> None:
-        assert _should_retry_status(200) is False
-        assert _should_retry_status(204) is False
+        assert should_retry_status(200) is False
+        assert should_retry_status(204) is False
 
 
 class TestCalculateRetryDelay:
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_first_attempt_base_delay(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0)
         assert delay == pytest.approx(INITIAL_RETRY_DELAY * 1.0)
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_exponential_growth(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            d0 = _calculate_retry_delay(0)
-            d1 = _calculate_retry_delay(1)
-            d2 = _calculate_retry_delay(2)
+        with patch("triggerdev._retry.random", mock):
+            d0 = calculate_retry_delay(0)
+            d1 = calculate_retry_delay(1)
+            d2 = calculate_retry_delay(2)
         assert d1 == pytest.approx(d0 * 2)
         assert d2 == pytest.approx(d1 * 2)
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_caps_at_max_delay(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(10)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(10)
         assert delay == pytest.approx(MAX_RETRY_DELAY)
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_jitter_reduces_delay(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 1.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0)
         assert delay == pytest.approx(INITIAL_RETRY_DELAY * 0.75)
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_retry_after_overrides_backoff(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0, retry_after=5.0)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0, retry_after=5.0)
         assert delay == 5.0
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_retry_after_capped(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0, retry_after=MAX_RETRY_AFTER + 100)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0, retry_after=MAX_RETRY_AFTER + 100)
         assert delay is None
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_retry_after_zero_uses_backoff(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0, retry_after=0.0)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0, retry_after=0.0)
         assert delay == pytest.approx(INITIAL_RETRY_DELAY)
 
-    @patch("triggerdev._base_client.random")
+    @patch("triggerdev._retry.random")
     def test_retry_after_negative_uses_backoff(self, mock_random: object) -> None:
         from unittest.mock import MagicMock
 
         mock = MagicMock()
         mock.random.return_value = 0.0
-        with patch("triggerdev._base_client.random", mock):
-            delay = _calculate_retry_delay(0, retry_after=-1.0)
+        with patch("triggerdev._retry.random", mock):
+            delay = calculate_retry_delay(0, retry_after=-1.0)
         assert delay == pytest.approx(INITIAL_RETRY_DELAY)
 
 
