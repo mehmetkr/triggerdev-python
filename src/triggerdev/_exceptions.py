@@ -60,6 +60,23 @@ class APIStatusError(APIError):
     def __str__(self) -> str:
         return f"{self.status_code} {self.message}"
 
+    @property
+    def retry_after(self) -> float | None:
+        """Seconds to wait before retrying, or None if not specified."""
+        ms_header = self.response.headers.get("retry-after-ms")
+        if ms_header is not None:
+            try:
+                return max(0.0, float(ms_header) / 1000.0)
+            except ValueError:
+                pass
+        header = self.response.headers.get("retry-after")
+        if header is None:
+            return None
+        try:
+            return float(header)
+        except ValueError:
+            return None
+
 
 class BadRequestError(APIStatusError):
     """The request was malformed or contained invalid parameters."""
@@ -91,17 +108,6 @@ class UnprocessableEntityError(APIStatusError):
 
 class RateLimitError(APIStatusError):
     """Too many requests or concurrent operations."""
-
-    @property
-    def retry_after(self) -> float | None:
-        """Seconds to wait before retrying, or None if not specified."""
-        header = self.response.headers.get("retry-after")
-        if header is None:
-            return None
-        try:
-            return float(header)
-        except ValueError:
-            return None
 
 
 class InternalServerError(APIStatusError):

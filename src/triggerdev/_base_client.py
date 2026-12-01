@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
+import random
+import time
 from typing import Any, TypeVar, cast, overload
 
 import httpx2
@@ -26,9 +30,35 @@ from triggerdev._exceptions import (
     UnprocessableEntityError,
 )
 
+logger = logging.getLogger("triggerdev")
+
 DEFAULT_BASE_URL = "https://api.trigger.dev"
 DEFAULT_TIMEOUT = httpx2.Timeout(60.0)
-DEFAULT_MAX_RETRIES = 0
+DEFAULT_MAX_RETRIES = 2
+INITIAL_RETRY_DELAY = 0.5
+MAX_RETRY_DELAY = 8.0
+MAX_RETRY_AFTER = 60.0
+
+_RETRYABLE_STATUS_CODES = {408, 429}
+
+
+def _should_retry_status(status_code: int) -> bool:
+    return status_code in _RETRYABLE_STATUS_CODES or status_code >= 500
+
+
+def _calculate_retry_delay(
+    attempt: int,
+    retry_after: float | None = None,
+) -> float | None:
+    """Return seconds to sleep, or None if the server-requested delay exceeds the cap."""
+    if retry_after is not None and retry_after > MAX_RETRY_AFTER:
+        return None
+    if retry_after is not None and retry_after > 0:
+        return retry_after
+    jitter = 1.0 - 0.25 * random.random()
+    delay: float = min(INITIAL_RETRY_DELAY * (2**attempt), MAX_RETRY_DELAY) * jitter
+    return delay
+
 
 _ModelT = TypeVar("_ModelT", bound=BaseModel)
 
@@ -134,8 +164,10 @@ class BaseClient:
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
+        max_retries: int | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         url = f"{self.base_url}{path}"
+        retries = max_retries if max_retries is not None else self.max_retries
 
         headers: dict[str, str] = {
             "accept": "application/json",
@@ -146,31 +178,63 @@ class BaseClient:
         if body is not None:
             headers["content-type"] = "application/json"
 
-        try:
-            response = self._client.request(
-                method,
-                url,
-                json=body,
-                params=params,
-                headers=headers,
-            )
-        except httpx2.TimeoutException as exc:
-            raise APITimeoutError(request=httpx2.Request(method, url)) from exc
-        except httpx2.TransportError as exc:
-            raise APIConnectionError(request=httpx2.Request(method, url)) from exc
+        for attempt in range(retries + 1):
+            response: httpx2.Response | None = None
+            try:
+                response = self._client.request(
+                    method,
+                    url,
+                    json=body,
+                    params=params,
+                    headers=headers,
+                )
+            except httpx2.TimeoutException as exc:
+                if attempt >= retries:
+                    raise APITimeoutError(request=httpx2.Request(method, url)) from exc
+                logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
+                delay = _calculate_retry_delay(attempt)
+                if delay is not None:
+                    time.sleep(delay)
+                continue
+            except httpx2.TransportError as exc:
+                if attempt >= retries:
+                    raise APIConnectionError(request=httpx2.Request(method, url)) from exc
+                logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
+                delay = _calculate_retry_delay(attempt)
+                if delay is not None:
+                    time.sleep(delay)
+                continue
 
-        if not response.is_success:
-            raise self._make_status_error(response)
+            if not response.is_success and _should_retry_status(response.status_code) and attempt < retries:
+                retry_after = self._make_status_error(response).retry_after
+                delay = _calculate_retry_delay(attempt, retry_after=retry_after)
+                if delay is None:
+                    raise self._make_status_error(response)
+                logger.debug(
+                    "Retry %d/%d after HTTP %d on %s %s",
+                    attempt + 1,
+                    retries,
+                    response.status_code,
+                    method,
+                    path,
+                )
+                time.sleep(delay)
+                continue
 
-        if cast_to is None:
-            return None
+            if not response.is_success:
+                raise self._make_status_error(response)
 
-        data: dict[str, Any] = response.json()
+            if cast_to is None:
+                return None
 
-        if isinstance(cast_to, _SentinelType):
-            return data
+            data: dict[str, Any] = response.json()
 
-        return cast_to.model_validate(data)
+            if isinstance(cast_to, _SentinelType):
+                return data
+
+            return cast_to.model_validate(data)
+
+        raise AssertionError("unreachable")
 
     @staticmethod
     def _make_status_error(response: httpx2.Response) -> APIStatusError:
@@ -312,8 +376,10 @@ class AsyncBaseClient:
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
+        max_retries: int | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         url = f"{self.base_url}{path}"
+        retries = max_retries if max_retries is not None else self.max_retries
 
         headers: dict[str, str] = {
             "accept": "application/json",
@@ -324,31 +390,63 @@ class AsyncBaseClient:
         if body is not None:
             headers["content-type"] = "application/json"
 
-        try:
-            response = await self._client.request(
-                method,
-                url,
-                json=body,
-                params=params,
-                headers=headers,
-            )
-        except httpx2.TimeoutException as exc:
-            raise APITimeoutError(request=httpx2.Request(method, url)) from exc
-        except httpx2.TransportError as exc:
-            raise APIConnectionError(request=httpx2.Request(method, url)) from exc
+        for attempt in range(retries + 1):
+            response: httpx2.Response | None = None
+            try:
+                response = await self._client.request(
+                    method,
+                    url,
+                    json=body,
+                    params=params,
+                    headers=headers,
+                )
+            except httpx2.TimeoutException as exc:
+                if attempt >= retries:
+                    raise APITimeoutError(request=httpx2.Request(method, url)) from exc
+                logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
+                delay = _calculate_retry_delay(attempt)
+                if delay is not None:
+                    await asyncio.sleep(delay)
+                continue
+            except httpx2.TransportError as exc:
+                if attempt >= retries:
+                    raise APIConnectionError(request=httpx2.Request(method, url)) from exc
+                logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
+                delay = _calculate_retry_delay(attempt)
+                if delay is not None:
+                    await asyncio.sleep(delay)
+                continue
 
-        if not response.is_success:
-            raise self._make_status_error(response)
+            if not response.is_success and _should_retry_status(response.status_code) and attempt < retries:
+                retry_after = self._make_status_error(response).retry_after
+                delay = _calculate_retry_delay(attempt, retry_after=retry_after)
+                if delay is None:
+                    raise self._make_status_error(response)
+                logger.debug(
+                    "Retry %d/%d after HTTP %d on %s %s",
+                    attempt + 1,
+                    retries,
+                    response.status_code,
+                    method,
+                    path,
+                )
+                await asyncio.sleep(delay)
+                continue
 
-        if cast_to is None:
-            return None
+            if not response.is_success:
+                raise self._make_status_error(response)
 
-        data: dict[str, Any] = response.json()
+            if cast_to is None:
+                return None
 
-        if isinstance(cast_to, _SentinelType):
-            return data
+            data: dict[str, Any] = response.json()
 
-        return cast_to.model_validate(data)
+            if isinstance(cast_to, _SentinelType):
+                return data
+
+            return cast_to.model_validate(data)
+
+        raise AssertionError("unreachable")
 
     @staticmethod
     def _make_status_error(response: httpx2.Response) -> APIStatusError:
