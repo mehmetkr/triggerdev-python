@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 DEFAULT_MAX_RETRIES = 2
+DEFAULT_MAX_STREAM_RECONNECTS = 5
 INITIAL_RETRY_DELAY = 0.5
 MAX_RETRY_DELAY = 8.0
 MAX_RETRY_AFTER = 60.0

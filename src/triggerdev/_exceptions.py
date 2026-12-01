@@ -141,6 +141,18 @@ class APITimeoutError(APIConnectionError):
         self.message = "Request timed out."
 
 
+class StreamingError(TriggerDevError):
+    """Error during SSE stream processing."""
+
+
+class SessionClosedError(ConflictError):
+    """The session is closed and no longer accepts records."""
+
+
+class SessionExpiredError(BadRequestError):
+    """The session has expired."""
+
+
 __all__ = [
     "APIConnectionError",
     "APIError",
@@ -156,6 +168,9 @@ __all__ = [
     "PermissionDeniedError",
     "RateLimitError",
     "ServiceUnavailableError",
+    "SessionClosedError",
+    "SessionExpiredError",
+    "StreamingError",
     "TriggerDevError",
     "UnprocessableEntityError",
 ]
