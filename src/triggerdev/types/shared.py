@@ -97,6 +97,17 @@ class ErrorWithDetailsResponse(_ApiModel):
     details: list[ErrorDetail] | None = None
 
 
+QueueType = Literal["task", "custom"]
+"""Queue type discriminator."""
+
+
+class QueueTypeName(_ApiModel):
+    """A queue identified by type and name."""
+
+    type: QueueType
+    name: str
+
+
 __all__ = [
     "TTL",
     "Delay",
@@ -105,6 +116,8 @@ __all__ = [
     "ErrorWithDetailsResponse",
     "Machine",
     "QueueOptions",
+    "QueueType",
+    "QueueTypeName",
     "RunTag",
     "RunTags",
     "SerializedError",
