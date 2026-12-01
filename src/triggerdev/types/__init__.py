@@ -1,5 +1,13 @@
 """Trigger.dev API types."""
 
+from triggerdev.types.batches import (
+    BatchErrorItem,
+    BatchObject,
+    BatchResultItem,
+    BatchResultsResponse,
+    BatchResultUsage,
+    BatchStatus,
+)
 from triggerdev.types.runs import (
     AddTagsResponse,
     Attempt,
@@ -35,6 +43,16 @@ from triggerdev.types.schedules import (
     SchedulesPagination,
     UpdateScheduleOptions,
 )
+from triggerdev.types.sessions import (
+    CloseSessionRequestBody,
+    CreatedSessionResponseBody,
+    CreateSessionRequestBody,
+    ListSessionsResult,
+    SessionObject,
+    SessionsPagination,
+    SessionTriggerConfig,
+    UpdateSessionRequestBody,
+)
 from triggerdev.types.shared import (
     TTL,
     Delay,
@@ -63,12 +81,21 @@ __all__ = [
     "AppliedSchedulePolicy",
     "Attempt",
     "AttemptStatus",
+    "BatchErrorItem",
+    "BatchObject",
+    "BatchResultItem",
+    "BatchResultUsage",
+    "BatchResultsResponse",
+    "BatchStatus",
     "BatchTriggerTaskRequestBodyItem",
     "BatchTriggerTaskResponse",
     "BatchTriggerV2RequestBody",
     "CancelRunResponse",
+    "CloseSessionRequestBody",
     "CommonRunObject",
     "CreateScheduleOptions",
+    "CreateSessionRequestBody",
+    "CreatedSessionResponseBody",
     "Delay",
     "ErrorDetail",
     "ErrorResponse",
@@ -78,6 +105,7 @@ __all__ = [
     "ListRunStatus",
     "ListRunsResult",
     "ListSchedulesResult",
+    "ListSessionsResult",
     "Machine",
     "QueueOptions",
     "RelatedRuns",
@@ -100,10 +128,14 @@ __all__ = [
     "ScheduleObject",
     "SchedulesPagination",
     "SerializedError",
+    "SessionObject",
+    "SessionTriggerConfig",
+    "SessionsPagination",
     "TriggerFunction",
     "TriggerTaskOptions",
     "TriggerTaskRequestBody",
     "TriggerTaskResponse",
     "UpdateMetadataResponse",
     "UpdateScheduleOptions",
+    "UpdateSessionRequestBody",
 ]
