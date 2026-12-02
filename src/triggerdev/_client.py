@@ -13,6 +13,7 @@ from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
 from triggerdev.resources.sessions import Sessions
 from triggerdev.resources.tasks import Tasks
+from triggerdev.resources.waitpoints import Waitpoints
 from triggerdev.resources.webhooks import Webhooks
 
 if TYPE_CHECKING:
@@ -68,6 +69,10 @@ class Client(BaseClient):
     @cached_property
     def sessions(self) -> Sessions:
         return Sessions(self)
+
+    @cached_property
+    def waitpoints(self) -> Waitpoints:
+        return Waitpoints(self)
 
     @cached_property
     def webhooks(self) -> Webhooks:

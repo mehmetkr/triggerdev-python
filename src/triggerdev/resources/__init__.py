@@ -7,6 +7,7 @@ from triggerdev.resources.runs import AsyncRuns, Runs
 from triggerdev.resources.schedules import AsyncSchedules, Schedules
 from triggerdev.resources.sessions import AsyncSessions, Sessions
 from triggerdev.resources.tasks import AsyncTasks, Tasks
+from triggerdev.resources.waitpoints import AsyncWaitpoints, Waitpoints
 from triggerdev.resources.webhooks import AsyncWebhooks, Webhooks
 
 __all__ = [
@@ -17,6 +18,7 @@ __all__ = [
     "AsyncSchedules",
     "AsyncSessions",
     "AsyncTasks",
+    "AsyncWaitpoints",
     "AsyncWebhooks",
     "Batches",
     "BulkActions",
@@ -25,5 +27,6 @@ __all__ = [
     "Schedules",
     "Sessions",
     "Tasks",
+    "Waitpoints",
     "Webhooks",
 ]

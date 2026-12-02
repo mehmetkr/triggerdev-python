@@ -460,6 +460,7 @@ class SyncAPIResource:
         cast_to: type[_ModelT],
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -471,6 +472,7 @@ class SyncAPIResource:
         cast_to: None,
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> None: ...
 
     @overload
@@ -482,6 +484,7 @@ class SyncAPIResource:
         cast_to: _SentinelType,
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> dict[str, Any]: ...
 
     def _request(
@@ -492,6 +495,7 @@ class SyncAPIResource:
         cast_to: type[_ModelT] | _SentinelType | None = None,
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
+        auth_required: bool = True,
     ) -> _ModelT | dict[str, Any] | None:
         return self._client._request(  # pyright: ignore[reportPrivateUsage]
             method,
@@ -499,6 +503,7 @@ class SyncAPIResource:
             cast_to=cast_to,
             body=body,
             params=params,
+            auth_required=auth_required,
         )
 
 
@@ -519,6 +524,7 @@ class AsyncAPIResource:
         cast_to: type[_ModelT],
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -530,6 +536,7 @@ class AsyncAPIResource:
         cast_to: None,
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> None: ...
 
     @overload
@@ -541,6 +548,7 @@ class AsyncAPIResource:
         cast_to: _SentinelType,
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
+        auth_required: bool = ...,
     ) -> dict[str, Any]: ...
 
     async def _request(
@@ -551,6 +559,7 @@ class AsyncAPIResource:
         cast_to: type[_ModelT] | _SentinelType | None = None,
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
+        auth_required: bool = True,
     ) -> _ModelT | dict[str, Any] | None:
         return await self._client._request(  # pyright: ignore[reportPrivateUsage]
             method,
@@ -558,4 +567,5 @@ class AsyncAPIResource:
             cast_to=cast_to,
             body=body,
             params=params,
+            auth_required=auth_required,
         )
