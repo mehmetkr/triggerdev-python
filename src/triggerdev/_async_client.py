@@ -6,9 +6,15 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from triggerdev._base_client import AsyncBaseClient
+from triggerdev.resources.batches import AsyncBatches
+from triggerdev.resources.bulk_actions import AsyncBulkActions
+from triggerdev.resources.errors import AsyncErrors
 from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
+from triggerdev.resources.sessions import AsyncSessions
 from triggerdev.resources.tasks import AsyncTasks
+from triggerdev.resources.waitpoints import AsyncWaitpoints
+from triggerdev.resources.webhooks import AsyncWebhooks
 
 if TYPE_CHECKING:
     import httpx2
@@ -47,6 +53,30 @@ class AsyncClient(AsyncBaseClient):
     @cached_property
     def schedules(self) -> AsyncSchedules:
         return AsyncSchedules(self)
+
+    @cached_property
+    def sessions(self) -> AsyncSessions:
+        return AsyncSessions(self)
+
+    @cached_property
+    def batches(self) -> AsyncBatches:
+        return AsyncBatches(self)
+
+    @cached_property
+    def waitpoints(self) -> AsyncWaitpoints:
+        return AsyncWaitpoints(self)
+
+    @cached_property
+    def webhooks(self) -> AsyncWebhooks:
+        return AsyncWebhooks(self)
+
+    @cached_property
+    def bulk_actions(self) -> AsyncBulkActions:
+        return AsyncBulkActions(self)
+
+    @cached_property
+    def errors(self) -> AsyncErrors:
+        return AsyncErrors(self)
 
     async def __aenter__(self) -> AsyncClient:
         return self
