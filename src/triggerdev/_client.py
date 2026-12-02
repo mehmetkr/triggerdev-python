@@ -6,6 +6,8 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from triggerdev._base_client import BaseClient
+from triggerdev.resources.bulk_actions import BulkActions
+from triggerdev.resources.errors import Errors
 from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
 from triggerdev.resources.tasks import Tasks
@@ -36,6 +38,14 @@ class Client(BaseClient):
             http_client=http_client,
             default_headers=default_headers,
         )
+
+    @cached_property
+    def bulk_actions(self) -> BulkActions:
+        return BulkActions(self)
+
+    @cached_property
+    def errors(self) -> Errors:
+        return Errors(self)
 
     @cached_property
     def tasks(self) -> Tasks:
