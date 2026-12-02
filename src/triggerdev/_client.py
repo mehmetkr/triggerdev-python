@@ -6,10 +6,12 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from triggerdev._base_client import BaseClient
+from triggerdev.resources.batches import Batches
 from triggerdev.resources.bulk_actions import BulkActions
 from triggerdev.resources.errors import Errors
 from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
+from triggerdev.resources.sessions import Sessions
 from triggerdev.resources.tasks import Tasks
 from triggerdev.resources.webhooks import Webhooks
 
@@ -40,6 +42,10 @@ class Client(BaseClient):
         )
 
     @cached_property
+    def batches(self) -> Batches:
+        return Batches(self)
+
+    @cached_property
     def bulk_actions(self) -> BulkActions:
         return BulkActions(self)
 
@@ -58,6 +64,10 @@ class Client(BaseClient):
     @cached_property
     def schedules(self) -> Schedules:
         return Schedules(self)
+
+    @cached_property
+    def sessions(self) -> Sessions:
+        return Sessions(self)
 
     @cached_property
     def webhooks(self) -> Webhooks:
