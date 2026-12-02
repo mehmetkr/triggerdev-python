@@ -9,6 +9,7 @@ from triggerdev._base_client import AsyncBaseClient
 from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
 from triggerdev.resources.tasks import AsyncTasks
+from triggerdev.resources.webhooks import AsyncWebhooks
 
 if TYPE_CHECKING:
     import httpx2
@@ -47,6 +48,10 @@ class AsyncClient(AsyncBaseClient):
     @cached_property
     def schedules(self) -> AsyncSchedules:
         return AsyncSchedules(self)
+
+    @cached_property
+    def webhooks(self) -> AsyncWebhooks:
+        return AsyncWebhooks(self)
 
     async def __aenter__(self) -> AsyncClient:
         return self

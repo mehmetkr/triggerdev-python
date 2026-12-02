@@ -9,6 +9,7 @@ from triggerdev._base_client import BaseClient
 from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
 from triggerdev.resources.tasks import Tasks
+from triggerdev.resources.webhooks import Webhooks
 
 if TYPE_CHECKING:
     import httpx2
@@ -47,6 +48,10 @@ class Client(BaseClient):
     @cached_property
     def schedules(self) -> Schedules:
         return Schedules(self)
+
+    @cached_property
+    def webhooks(self) -> Webhooks:
+        return Webhooks(self)
 
     def __enter__(self) -> Client:
         return self
