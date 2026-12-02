@@ -1,23 +1,29 @@
 """Trigger.dev API resource clients."""
 
+from triggerdev.resources.batches import AsyncBatches, Batches
 from triggerdev.resources.bulk_actions import AsyncBulkActions, BulkActions
 from triggerdev.resources.errors import AsyncErrors, Errors
 from triggerdev.resources.runs import AsyncRuns, Runs
 from triggerdev.resources.schedules import AsyncSchedules, Schedules
+from triggerdev.resources.sessions import AsyncSessions, Sessions
 from triggerdev.resources.tasks import AsyncTasks, Tasks
 from triggerdev.resources.webhooks import AsyncWebhooks, Webhooks
 
 __all__ = [
+    "AsyncBatches",
     "AsyncBulkActions",
     "AsyncErrors",
     "AsyncRuns",
     "AsyncSchedules",
+    "AsyncSessions",
     "AsyncTasks",
     "AsyncWebhooks",
+    "Batches",
     "BulkActions",
     "Errors",
     "Runs",
     "Schedules",
+    "Sessions",
     "Tasks",
     "Webhooks",
 ]

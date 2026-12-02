@@ -6,10 +6,12 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from triggerdev._base_client import AsyncBaseClient
+from triggerdev.resources.batches import AsyncBatches
 from triggerdev.resources.bulk_actions import AsyncBulkActions
 from triggerdev.resources.errors import AsyncErrors
 from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
+from triggerdev.resources.sessions import AsyncSessions
 from triggerdev.resources.tasks import AsyncTasks
 from triggerdev.resources.webhooks import AsyncWebhooks
 
@@ -40,6 +42,10 @@ class AsyncClient(AsyncBaseClient):
         )
 
     @cached_property
+    def batches(self) -> AsyncBatches:
+        return AsyncBatches(self)
+
+    @cached_property
     def bulk_actions(self) -> AsyncBulkActions:
         return AsyncBulkActions(self)
 
@@ -58,6 +64,10 @@ class AsyncClient(AsyncBaseClient):
     @cached_property
     def schedules(self) -> AsyncSchedules:
         return AsyncSchedules(self)
+
+    @cached_property
+    def sessions(self) -> AsyncSessions:
+        return AsyncSessions(self)
 
     @cached_property
     def webhooks(self) -> AsyncWebhooks:
