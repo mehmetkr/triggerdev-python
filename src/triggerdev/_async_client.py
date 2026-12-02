@@ -6,6 +6,8 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from triggerdev._base_client import AsyncBaseClient
+from triggerdev.resources.bulk_actions import AsyncBulkActions
+from triggerdev.resources.errors import AsyncErrors
 from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
 from triggerdev.resources.tasks import AsyncTasks
@@ -36,6 +38,14 @@ class AsyncClient(AsyncBaseClient):
             http_client=http_client,
             default_headers=default_headers,
         )
+
+    @cached_property
+    def bulk_actions(self) -> AsyncBulkActions:
+        return AsyncBulkActions(self)
+
+    @cached_property
+    def errors(self) -> AsyncErrors:
+        return AsyncErrors(self)
 
     @cached_property
     def tasks(self) -> AsyncTasks:
