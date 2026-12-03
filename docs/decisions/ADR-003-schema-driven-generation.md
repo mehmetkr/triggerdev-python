@@ -13,7 +13,7 @@ Three approaches were evaluated:
 2. **Custom generation script** (read YAML, emit Python directly)
 3. **Manual translation** (hand-write every model from the spec)
 
-Model SDK repos (anthropic-sdk-python, openai-python, stripe-python) all use proprietary generators (Stainless, Codegen) unavailable to us. All three follow a "generate then hand-tune" pattern: generated types live in a types directory, hand-written code lives separately.
+Production Python SDKs commonly follow a "generate then hand-tune" pattern: generated types live in a types directory, hand-written code lives separately.
 
 ## Decision
 
@@ -48,7 +48,7 @@ datamodel-code-generator v0.102.0 was tested against our pinned spec (`spec/v3-o
    - Add `__all__` to each module
    - Add re-exports in `src/triggerdev/types/__init__.py`
 
-Hand-tuned models are committed to version control as source code, not regenerated at build time. This matches model repo practice (anthropic-sdk-python commits `src/anthropic/types/`) and ensures reproducible installs without build-time dependencies.
+Hand-tuned models are committed to version control as source code, not regenerated at build time. This ensures reproducible installs without build-time dependencies.
 
 4. **Verify.** Run pyright strict, mypy strict, and ruff against the tuned models. All must pass with zero errors.
 
@@ -78,7 +78,7 @@ scripts/
 - Mechanical schema translation is automated (2,981 lines of model code from one command).
 - Type checker compliance is guaranteed at generation time (0 errors from both pyright and mypy).
 - Reproducible: any developer can re-generate from the pinned spec.
-- Matches the "generate then hand-tune" pattern used by model SDK repos.
+- Matches the established "generate then hand-tune" pattern for typed SDKs.
 
 ### Negative
 
