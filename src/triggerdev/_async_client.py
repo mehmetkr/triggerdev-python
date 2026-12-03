@@ -13,6 +13,7 @@ from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
 from triggerdev.resources.sessions import AsyncSessions
 from triggerdev.resources.tasks import AsyncTasks
+from triggerdev.resources.waitpoints import AsyncWaitpoints
 from triggerdev.resources.webhooks import AsyncWebhooks
 
 if TYPE_CHECKING:
@@ -68,6 +69,10 @@ class AsyncClient(AsyncBaseClient):
     @cached_property
     def sessions(self) -> AsyncSessions:
         return AsyncSessions(self)
+
+    @cached_property
+    def waitpoints(self) -> AsyncWaitpoints:
+        return AsyncWaitpoints(self)
 
     @cached_property
     def webhooks(self) -> AsyncWebhooks:
