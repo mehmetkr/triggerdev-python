@@ -45,6 +45,7 @@ dev = [
     "pyright>=1.1.380",
     "ruff>=0.7",
     "respx>=0.21",
+    "python-dotenv>=1.0",
 ]
 
 [tool.hatch.version]
@@ -126,10 +127,11 @@ reportDeprecated = true
 reportUnnecessaryTypeIgnoreComment = true
 
 [tool.pytest.ini_options]
-addopts = "-p tests._alias_httpx --import-mode=importlib"
+addopts = "-p tests._alias_httpx --import-mode=importlib -m 'not integration'"
 pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 xfail_strict = true
 filterwarnings = ["error"]
+markers = ["integration: marks tests as integration tests (deselected by default)"]
