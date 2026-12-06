@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, JsonValue
 
 from triggerdev._models import _ApiModel
 
@@ -26,7 +26,7 @@ class BatchErrorItem(_ApiModel):
         default=None,
         alias="taskIdentifier",
     )
-    error: dict[str, Any] | None = None
+    error: dict[str, JsonValue] | None = None
     error_code: str | None = Field(
         default=None,
         alias="errorCode",
@@ -85,7 +85,7 @@ class BatchResultItem(_ApiModel):
         default=None,
         alias="outputType",
     )
-    error: dict[str, Any] | None = None
+    error: dict[str, JsonValue] | None = None
     usage: BatchResultUsage | None = None
     task_identifier: str | None = Field(
         default=None,

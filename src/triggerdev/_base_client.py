@@ -33,7 +33,7 @@ from triggerdev._retry import DEFAULT_MAX_RETRIES, calculate_retry_delay, should
 logger = logging.getLogger("triggerdev")
 
 DEFAULT_BASE_URL = "https://api.trigger.dev"
-DEFAULT_TIMEOUT = httpx2.Timeout(60.0)
+DEFAULT_TIMEOUT = httpx2.Timeout(connect=5.0, read=60.0, write=10.0, pool=10.0)
 
 
 _ModelT = TypeVar("_ModelT", bound=BaseModel)
@@ -92,7 +92,7 @@ class BaseClient:
             self._client = http_client
             self._owns_client = False
         else:
-            self._client = httpx2.Client(timeout=self.timeout)
+            self._client = httpx2.Client(timeout=self.timeout, follow_redirects=True)
             self._owns_client = True
 
     @overload
@@ -304,7 +304,7 @@ class AsyncBaseClient:
             self._client = http_client
             self._owns_client = False
         else:
-            self._client = httpx2.AsyncClient(timeout=self.timeout)
+            self._client = httpx2.AsyncClient(timeout=self.timeout, follow_redirects=True)
             self._owns_client = True
 
     @overload

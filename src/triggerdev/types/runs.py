@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, JsonValue
 
 from triggerdev._models import _ApiModel
 from triggerdev.types.shared import TTL, SerializedError, TriggerFunction
@@ -214,7 +214,7 @@ class CommonRunObject(_ApiModel):
         description="Tags attached to the run.",
         examples=[["user_5df987al13", "org_c6b7dycmxw"]],
     )
-    metadata: dict[str, Any] | None = Field(
+    metadata: dict[str, JsonValue] | None = Field(
         default=None,
         description="The metadata of the run.",
         examples=[{"foo": "bar"}],
@@ -330,7 +330,7 @@ class Attempt(_ApiModel):
 class RetrieveRunResponse(CommonRunObject):
     """Complete run detail with payload, output, and attempts."""
 
-    payload: dict[str, Any] | None = Field(
+    payload: dict[str, JsonValue] | None = Field(
         default=None,
         description="The payload sent to the task. Omitted with Public API keys.",
         examples=[{"foo": "bar"}],
@@ -340,7 +340,7 @@ class RetrieveRunResponse(CommonRunObject):
         alias="payloadPresignedUrl",
         description="Presigned URL to download the payload when it is too large. Expires in 5 minutes.",
     )
-    output: dict[str, Any] | None = Field(
+    output: dict[str, JsonValue] | None = Field(
         default=None,
         description="The output of the run. Omitted with Public API keys.",
         examples=[{"foo": "bar"}],
@@ -449,7 +449,7 @@ class RunResultResponse(_ApiModel):
         alias="outputType",
         description="Content type of the serialized output.",
     )
-    error: dict[str, Any] | None = Field(
+    error: dict[str, JsonValue] | None = Field(
         default=None,
         description="Error details (present when ok is false).",
     )
@@ -475,7 +475,7 @@ class CancelRunResponse(_ApiModel):
 class UpdateMetadataResponse(_ApiModel):
     """The updated metadata of a run."""
 
-    metadata: dict[str, Any]
+    metadata: dict[str, JsonValue]
 
 
 class AddTagsResponse(_ApiModel):

@@ -61,7 +61,11 @@ class TestAsyncClientConstructor:
 
     def test_default_timeout(self) -> None:
         client = AsyncClient(api_key="tr_dev_sk_test")
-        assert client.timeout == httpx2.Timeout(60.0)
+        assert client.timeout == httpx2.Timeout(connect=5.0, read=60.0, write=10.0, pool=10.0)
+
+    def test_follow_redirects_enabled(self) -> None:
+        client = AsyncClient(api_key="tr_dev_sk_test")
+        assert client._client.follow_redirects is True
 
     def test_custom_timeout_float(self) -> None:
         client = AsyncClient(api_key="tr_dev_sk_test", timeout=30.0)
