@@ -8,7 +8,8 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
-from triggerdev.types.errors import ErrorObject, ListErrorsResult
+from triggerdev._pagination import AsyncCursorPage
+from triggerdev.types.errors import ErrorObject
 
 ERROR_JSON: dict[str, Any] = {
     "id": "err_1234",
@@ -35,7 +36,7 @@ class TestAsyncErrorsList:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.errors.list()
-        assert isinstance(result, ListErrorsResult)
+        assert isinstance(result, AsyncCursorPage)
         assert route.called
 
 

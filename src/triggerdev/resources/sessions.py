@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.sessions import (
     CloseSessionRequestBody,
     CreatedSessionResponseBody,
@@ -91,7 +92,7 @@ class Sessions(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListSessionsResult:
+    ) -> SyncCursorPage[SessionObject]:
         params = _build_sessions_filter_params(
             session_type=session_type,
             tags=tags,
@@ -105,11 +106,34 @@ class Sessions(SyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/sessions",
             cast_to=ListSessionsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next if result.pagination else None
+        prev_cursor = result.pagination.previous if result.pagination else None
+
+        def fetch_next() -> SyncCursorPage[SessionObject]:
+            return self.list(
+                session_type=session_type,
+                tags=tags,
+                task_identifier=task_identifier,
+                external_id=external_id,
+                status=status,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return SyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     def retrieve(self, session_id: str) -> SessionObject:
@@ -175,7 +199,7 @@ class AsyncSessions(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListSessionsResult:
+    ) -> AsyncCursorPage[SessionObject]:
         params = _build_sessions_filter_params(
             session_type=session_type,
             tags=tags,
@@ -189,11 +213,34 @@ class AsyncSessions(AsyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/sessions",
             cast_to=ListSessionsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next if result.pagination else None
+        prev_cursor = result.pagination.previous if result.pagination else None
+
+        async def fetch_next() -> AsyncCursorPage[SessionObject]:
+            return await self.list(
+                session_type=session_type,
+                tags=tags,
+                task_identifier=task_identifier,
+                external_id=external_id,
+                status=status,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return AsyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     async def retrieve(self, session_id: str) -> SessionObject:

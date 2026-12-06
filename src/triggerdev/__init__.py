@@ -23,6 +23,12 @@ from triggerdev._exceptions import (
     TriggerDevError,
     UnprocessableEntityError,
 )
+from triggerdev._pagination import (
+    AsyncCursorPage,
+    AsyncOffsetPage,
+    SyncCursorPage,
+    SyncOffsetPage,
+)
 from triggerdev._version import __version__
 
 __all__ = [
@@ -31,6 +37,8 @@ __all__ = [
     "APIStatusError",
     "APITimeoutError",
     "AsyncClient",
+    "AsyncCursorPage",
+    "AsyncOffsetPage",
     "AuthenticationError",
     "BadRequestError",
     "Client",
@@ -45,6 +53,8 @@ __all__ = [
     "SessionClosedError",
     "SessionExpiredError",
     "StreamingError",
+    "SyncCursorPage",
+    "SyncOffsetPage",
     "TriggerDevError",
     "UnprocessableEntityError",
     "__version__",

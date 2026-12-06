@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.waitpoints import (
     CompleteWaitpointTokenRequest,
     CompleteWaitpointTokenResponse,
@@ -83,7 +84,7 @@ class Waitpoints(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListWaitpointTokensResult:
+    ) -> SyncCursorPage[WaitpointTokenObject]:
         params = _build_waitpoints_filter_params(
             status=status,
             idempotency_key=idempotency_key,
@@ -95,11 +96,32 @@ class Waitpoints(SyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/waitpoints/tokens",
             cast_to=ListWaitpointTokensResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        def fetch_next() -> SyncCursorPage[WaitpointTokenObject]:
+            return self.list_tokens(
+                status=status,
+                idempotency_key=idempotency_key,
+                tags=tags,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return SyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     def complete_token_callback(
@@ -165,7 +187,7 @@ class AsyncWaitpoints(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListWaitpointTokensResult:
+    ) -> AsyncCursorPage[WaitpointTokenObject]:
         params = _build_waitpoints_filter_params(
             status=status,
             idempotency_key=idempotency_key,
@@ -177,11 +199,32 @@ class AsyncWaitpoints(AsyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/waitpoints/tokens",
             cast_to=ListWaitpointTokensResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        async def fetch_next() -> AsyncCursorPage[WaitpointTokenObject]:
+            return await self.list_tokens(
+                status=status,
+                idempotency_key=idempotency_key,
+                tags=tags,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return AsyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     async def complete_token_callback(

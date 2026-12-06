@@ -8,11 +8,11 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._pagination import AsyncCursorPage
 from triggerdev.types.webhooks import (
     CancelWebhookWaiterResponse,
     CreateWebhookWaiterRequest,
     CreateWebhookWaiterResponse,
-    ListWebhookDeliveriesResult,
     ListWebhookEndpointsResult,
     ReplayWebhookDeliveryResponse,
     RotateWebhookEndpointSecretResponse,
@@ -185,7 +185,7 @@ class TestAsyncWebhooksListDeliveries:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.webhooks.list_deliveries()
-        assert isinstance(result, ListWebhookDeliveriesResult)
+        assert isinstance(result, AsyncCursorPage)
         assert route.called
 
 

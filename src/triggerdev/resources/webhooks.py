@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.webhooks import (
     CancelWebhookWaiterResponse,
     CreateWebhookWaiterRequest,
@@ -15,6 +16,7 @@ from triggerdev.types.webhooks import (
     ReplayWebhookDeliveryResponse,
     RotateWebhookEndpointSecretResponse,
     SetWebhookEndpointSecretResponse,
+    WebhookDeliveryListItem,
     WebhookDeliveryObject,
     WebhookEndpointDetailObject,
 )
@@ -160,7 +162,7 @@ class Webhooks(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListWebhookDeliveriesResult:
+    ) -> SyncCursorPage[WebhookDeliveryListItem]:
         params = _build_deliveries_filter_params(
             endpoint=endpoint,
             status=status,
@@ -171,11 +173,31 @@ class Webhooks(SyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/webhooks/deliveries",
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        def fetch_next() -> SyncCursorPage[WebhookDeliveryListItem]:
+            return self.list_deliveries(
+                endpoint=endpoint,
+                status=status,
+                period=period,
+                from_date=from_date,
+                to_date=to_date,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return SyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:
@@ -305,7 +327,7 @@ class AsyncWebhooks(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListWebhookDeliveriesResult:
+    ) -> AsyncCursorPage[WebhookDeliveryListItem]:
         params = _build_deliveries_filter_params(
             endpoint=endpoint,
             status=status,
@@ -316,11 +338,31 @@ class AsyncWebhooks(AsyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/webhooks/deliveries",
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        async def fetch_next() -> AsyncCursorPage[WebhookDeliveryListItem]:
+            return await self.list_deliveries(
+                endpoint=endpoint,
+                status=status,
+                period=period,
+                from_date=from_date,
+                to_date=to_date,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return AsyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     async def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:

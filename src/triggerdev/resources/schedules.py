@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncOffsetPage, SyncOffsetPage
 from triggerdev.types.schedules import (
     GetTimezonesResult,
     ListSchedulesResult,
@@ -20,17 +21,36 @@ class Schedules(SyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
-    ) -> ListSchedulesResult:
+    ) -> SyncOffsetPage[ScheduleObject]:
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
         if per_page is not None:
             params["perPage"] = per_page
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+        )
+        current_page = result.pagination.current_page if result.pagination else None
+        total_pages = result.pagination.total_pages if result.pagination else None
+        count = result.pagination.count if result.pagination else None
+        next_page_num = (current_page + 1) if current_page is not None else None
+
+        def fetch_next() -> SyncOffsetPage[ScheduleObject]:
+            return self.list(
+                page=next_page_num,
+                per_page=per_page,
+            )
+
+        has_next = current_page is not None and total_pages is not None and current_page < total_pages
+        return SyncOffsetPage(
+            data=result.data,
+            current_page=current_page,
+            total_pages=total_pages,
+            count=count,
+            fetch_next=fetch_next if has_next else None,
         )
 
     def create(
@@ -134,17 +154,36 @@ class AsyncSchedules(AsyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
-    ) -> ListSchedulesResult:
+    ) -> AsyncOffsetPage[ScheduleObject]:
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
         if per_page is not None:
             params["perPage"] = per_page
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+        )
+        current_page = result.pagination.current_page if result.pagination else None
+        total_pages = result.pagination.total_pages if result.pagination else None
+        count = result.pagination.count if result.pagination else None
+        next_page_num = (current_page + 1) if current_page is not None else None
+
+        async def fetch_next() -> AsyncOffsetPage[ScheduleObject]:
+            return await self.list(
+                page=next_page_num,
+                per_page=per_page,
+            )
+
+        has_next = current_page is not None and total_pages is not None and current_page < total_pages
+        return AsyncOffsetPage(
+            data=result.data,
+            current_page=current_page,
+            total_pages=total_pages,
+            count=count,
+            fetch_next=fetch_next if has_next else None,
         )
 
     async def create(

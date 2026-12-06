@@ -8,12 +8,12 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._pagination import AsyncCursorPage
 from triggerdev.types.bulk_actions import (
     AbortBulkActionResponse,
     BulkActionObject,
     CancelByRunIdsBody,
     CreateBulkActionResponse,
-    ListBulkActionsResult,
 )
 
 BULK_ACTION_JSON: dict[str, Any] = {
@@ -36,7 +36,7 @@ class TestAsyncBulkActionsList:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.bulk_actions.list()
-        assert isinstance(result, ListBulkActionsResult)
+        assert isinstance(result, AsyncCursorPage)
         assert route.called
 
 

@@ -8,9 +8,9 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._pagination import AsyncOffsetPage
 from triggerdev.types.schedules import (
     GetTimezonesResult,
-    ListSchedulesResult,
     ScheduleObject,
 )
 
@@ -36,8 +36,7 @@ class TestAsyncSchedulesList:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.schedules.list()
-        assert isinstance(result, ListSchedulesResult)
-        assert result.data is not None
+        assert isinstance(result, AsyncOffsetPage)
         assert len(result.data) == 1
         assert result.data[0].id == "sched_1234"
         assert route.called

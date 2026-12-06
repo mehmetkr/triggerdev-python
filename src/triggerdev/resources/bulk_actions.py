@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.bulk_actions import (
     AbortBulkActionResponse,
     BulkActionObject,
@@ -28,7 +29,7 @@ class BulkActions(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListBulkActionsResult:
+    ) -> SyncCursorPage[BulkActionObject]:
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -36,11 +37,26 @@ class BulkActions(SyncAPIResource):
             params["page[after]"] = cursor_after
         if cursor_before is not None:
             params["page[before]"] = cursor_before
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        def fetch_next() -> SyncCursorPage[BulkActionObject]:
+            return self.list(
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return SyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     def create(
@@ -78,7 +94,7 @@ class AsyncBulkActions(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListBulkActionsResult:
+    ) -> AsyncCursorPage[BulkActionObject]:
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -86,11 +102,26 @@ class AsyncBulkActions(AsyncAPIResource):
             params["page[after]"] = cursor_after
         if cursor_before is not None:
             params["page[before]"] = cursor_before
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next
+        prev_cursor = result.pagination.previous
+
+        async def fetch_next() -> AsyncCursorPage[BulkActionObject]:
+            return await self.list(
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return AsyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     async def create(

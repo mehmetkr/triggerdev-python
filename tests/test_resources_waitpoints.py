@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING
 import httpx2
 import respx
 
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.waitpoints import (
     CompleteWaitpointTokenResponse,
     CreateWaitpointTokenResponse,
-    ListWaitpointTokensResult,
     WaitpointTokenObject,
 )
 
@@ -58,7 +58,7 @@ class TestWaitpointsListTokens:
             )
         )
         result = client.waitpoints.list_tokens()
-        assert isinstance(result, ListWaitpointTokensResult)
+        assert isinstance(result, SyncCursorPage)
         assert route.called
 
     @respx.mock

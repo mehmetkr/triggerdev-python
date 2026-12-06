@@ -8,11 +8,11 @@ from typing import TYPE_CHECKING
 import httpx2
 import respx
 
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.webhooks import (
     CancelWebhookWaiterResponse,
     CreateWebhookWaiterRequest,
     CreateWebhookWaiterResponse,
-    ListWebhookDeliveriesResult,
     ListWebhookEndpointsResult,
     ReplayWebhookDeliveryResponse,
     RotateWebhookEndpointSecretResponse,
@@ -181,7 +181,7 @@ class TestWebhooksListDeliveries:
             )
         )
         result = client.webhooks.list_deliveries()
-        assert isinstance(result, ListWebhookDeliveriesResult)
+        assert isinstance(result, SyncCursorPage)
         assert route.called
 
     @respx.mock

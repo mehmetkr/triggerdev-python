@@ -6,7 +6,9 @@ from datetime import datetime
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.errors import (
+    ErrorListItem,
     ErrorObject,
     IgnoreErrorBody,
     ListErrorsResult,
@@ -73,7 +75,7 @@ class Errors(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListErrorsResult:
+    ) -> SyncCursorPage[ErrorListItem]:
         params = _build_errors_filter_params(
             task_identifier=task_identifier,
             version=version,
@@ -86,11 +88,33 @@ class Errors(SyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/errors",
             cast_to=ListErrorsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next if result.pagination else None
+        prev_cursor = result.pagination.previous if result.pagination else None
+
+        def fetch_next() -> SyncCursorPage[ErrorListItem]:
+            return self.list(
+                task_identifier=task_identifier,
+                version=version,
+                status=status,
+                search=search,
+                from_date=from_date,
+                to_date=to_date,
+                period=period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return SyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     def retrieve(self, error_id: str) -> ErrorObject:
@@ -150,7 +174,7 @@ class AsyncErrors(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListErrorsResult:
+    ) -> AsyncCursorPage[ErrorListItem]:
         params = _build_errors_filter_params(
             task_identifier=task_identifier,
             version=version,
@@ -163,11 +187,33 @@ class AsyncErrors(AsyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/errors",
             cast_to=ListErrorsResult,
             params=params or None,
+        )
+        next_cursor = result.pagination.next if result.pagination else None
+        prev_cursor = result.pagination.previous if result.pagination else None
+
+        async def fetch_next() -> AsyncCursorPage[ErrorListItem]:
+            return await self.list(
+                task_identifier=task_identifier,
+                version=version,
+                status=status,
+                search=search,
+                from_date=from_date,
+                to_date=to_date,
+                period=period,
+                page_size=page_size,
+                cursor_after=next_cursor,
+            )
+
+        return AsyncCursorPage(
+            data=result.data,
+            next_cursor=next_cursor,
+            previous_cursor=prev_cursor,
+            fetch_next=fetch_next if next_cursor else None,
         )
 
     async def retrieve(self, error_id: str) -> ErrorObject:

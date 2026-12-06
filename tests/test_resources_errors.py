@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING
 import httpx2
 import respx
 
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.errors import (
     ErrorObject,
-    ListErrorsResult,
 )
 
 if TYPE_CHECKING:
@@ -40,7 +40,7 @@ class TestErrorsList:
             )
         )
         result = client.errors.list()
-        assert isinstance(result, ListErrorsResult)
+        assert isinstance(result, SyncCursorPage)
         assert route.called
 
     @respx.mock
