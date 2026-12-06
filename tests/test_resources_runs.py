@@ -95,6 +95,33 @@ class TestRunsList:
         url = str(request.url)
         assert "filter%5BcreatedAt%5D%5Bperiod%5D=30d" in url or "filter[createdAt][period]=30d" in url
 
+    @respx.mock
+    def test_list_with_expired_status(self, client: Client) -> None:
+        route = respx.get("https://api.trigger.dev/api/v1/runs").mock(
+            return_value=httpx2.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "run_expired",
+                            "status": "EXPIRED",
+                            "taskIdentifier": "t1",
+                            "env": {"id": "env_1", "name": "dev"},
+                            "isTest": False,
+                            "createdAt": "2024-01-01T00:00:00Z",
+                            "updatedAt": "2024-01-01T00:10:00Z",
+                        }
+                    ],
+                    "pagination": {},
+                },
+            )
+        )
+        result = client.runs.list()
+        assert isinstance(result, ListRunsResult)
+        assert len(result.data) == 1
+        assert result.data[0].status == "EXPIRED"
+        assert route.called
+
 
 class TestRunsRetrieve:
     @respx.mock
@@ -106,6 +133,19 @@ class TestRunsRetrieve:
         assert isinstance(result, RetrieveRunResponse)
         assert result.id == "run_1234"
         assert result.status == "COMPLETED"
+
+    @respx.mock
+    def test_retrieve_expired_status(self, client: Client) -> None:
+        expired_response = {
+            **RETRIEVE_RUN_RESPONSE,
+            "status": "EXPIRED",
+        }
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(200, json=expired_response)
+        )
+        result = client.runs.retrieve("run_1234")
+        assert isinstance(result, RetrieveRunResponse)
+        assert result.status == "EXPIRED"
 
     @respx.mock
     def test_retrieve_not_found(self, client: Client) -> None:

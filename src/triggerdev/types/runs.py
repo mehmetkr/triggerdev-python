@@ -22,6 +22,7 @@ RunStatus = Literal[
     "CRASHED",
     "INTERRUPTED",
     "SYSTEM_FAILURE",
+    "EXPIRED",
 ]
 """Possible states of a run."""
 
@@ -37,6 +38,7 @@ ListRunStatus = Literal[
     "CRASHED",
     "INTERRUPTED",
     "SYSTEM_FAILURE",
+    "EXPIRED",
 ]
 """Run states returned in listings."""
 
