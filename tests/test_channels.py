@@ -182,7 +182,7 @@ class TestAsyncChannelClient:
             api_key=api_key,
         )
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_send_success(self) -> None:
         client = self._make_client()
         with respx.mock:
@@ -193,7 +193,7 @@ class TestAsyncChannelClient:
 
         assert result["ok"] is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_send_session_closed_409(self) -> None:
         client = self._make_client()
         with respx.mock:
@@ -203,7 +203,7 @@ class TestAsyncChannelClient:
             with pytest.raises(SessionClosedError):
                 await client.send("sess_123", {"message": "hello"})
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_send_session_expired_400(self) -> None:
         client = self._make_client()
         with respx.mock:
@@ -213,7 +213,7 @@ class TestAsyncChannelClient:
             with pytest.raises(SessionExpiredError):
                 await client.send("sess_123", {"message": "hello"})
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_read_returns_stream(self) -> None:
         client = self._make_client()
         sse_body = 'event: batch\ndata: {"n": 1}\nid: 1\n\n'
@@ -232,7 +232,7 @@ class TestAsyncChannelClient:
         assert len(events) == 1
         assert events[0].event == "batch"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_read_session_closed_409(self) -> None:
         client = self._make_client()
         with respx.mock:
@@ -242,7 +242,7 @@ class TestAsyncChannelClient:
             with pytest.raises(SessionClosedError):
                 await client.read("sess_123")
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_drain_success(self) -> None:
         client = self._make_client()
         records = [{"seq": 1, "data": "first"}]
