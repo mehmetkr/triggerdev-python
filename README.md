@@ -2,14 +2,14 @@
 
 [![PyPI](https://img.shields.io/pypi/v/triggerdev)](https://pypi.org/project/triggerdev/)
 [![CI](https://github.com/mehmetkr/triggerdev-python/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetkr/triggerdev-python/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/mehmetkr/triggerdev-python/blob/main/LICENSE)
 
 The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic v2 models generated from the OpenAPI spec, covering 54 operations across 9 resource domains with both sync and async clients.
 
 ## Installation
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 ```sh
 uv add triggerdev
@@ -229,7 +229,7 @@ client = Client(max_retries=5)  # default is 2
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11+
 - [httpx2](https://github.com/pydantic/httpx2) (installed automatically)
 - [pydantic](https://docs.pydantic.dev/) v2 (installed automatically)
 
