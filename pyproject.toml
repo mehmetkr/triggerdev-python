@@ -83,7 +83,24 @@ select = [
     "C4",   # flake8-comprehensions
     "PTH",  # flake8-use-pathlib
     "RET",  # flake8-return
+    "PT",   # flake8-pytest-style
+    "PERF", # perflint
+    "PIE",  # misc lints
+    "FLY",  # flynt
+    "FURB", # refurb
+    "FA",   # flake8-future-annotations
+    "N",    # pep8-naming
+    "A",    # flake8-builtins
+    "T10",  # flake8-debugger
+    "ISC",  # flake8-implicit-str-concat
+    "RSE",  # flake8-raise
+    "TID",  # flake8-tidy-imports
+    "ERA",  # eradicate
+    "ICN",  # flake8-import-conventions
 ]
+
+[tool.ruff.format]
+docstring-code-format = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["ANN"]
@@ -94,14 +111,22 @@ strict = true
 python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+enable_error_code = ["ignore-without-code"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
 
 [tool.pyright]
 pythonVersion = "3.10"
 typeCheckingMode = "strict"
 include = ["src"]
+reportDeprecated = true
+reportUnnecessaryTypeIgnoreComment = true
 
 [tool.pytest.ini_options]
-addopts = "-p tests._alias_httpx"
+addopts = "-p tests._alias_httpx --import-mode=importlib"
 pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"

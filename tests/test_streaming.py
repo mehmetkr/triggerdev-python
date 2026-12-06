@@ -283,7 +283,7 @@ class TestStream:
 
 
 class TestAsyncStream:
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_iteration(self) -> None:
         lines = ["event: batch", 'data: {"n": 1}', "id: 1", "", "event: batch", 'data: {"n": 2}', "id: 2", ""]
         response = MagicMock()
@@ -298,7 +298,7 @@ class TestAsyncStream:
         assert events[1].data == '{"n": 2}'
         response.aclose.assert_called_once()
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_close_without_context_manager(self) -> None:
         response = MagicMock()
         response.aiter_lines.return_value = _make_async_response_lines([])
@@ -308,7 +308,7 @@ class TestAsyncStream:
         await stream.close()
         response.aclose.assert_called_once()
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_last_event_id(self) -> None:
         lines = ["id: 55", "data: x", ""]
         response = MagicMock()

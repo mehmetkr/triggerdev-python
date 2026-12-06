@@ -82,8 +82,7 @@ class SSEDecoder:
 
         if ":" in line:
             field, _, value = line.partition(":")
-            if value.startswith(" "):
-                value = value[1:]
+            value = value.removeprefix(" ")
         else:
             field = line
             value = ""
