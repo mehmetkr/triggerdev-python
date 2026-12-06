@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, JsonValue
 
 from triggerdev._models import _ApiModel
 
@@ -12,7 +10,7 @@ from triggerdev._models import _ApiModel
 class SessionTriggerConfig(_ApiModel):
     """Trigger options applied to every run a session schedules."""
 
-    base_payload: dict[str, Any] = Field(
+    base_payload: dict[str, JsonValue] = Field(
         ...,
         alias="basePayload",
     )
@@ -81,7 +79,7 @@ class SessionObject(_ApiModel):
         alias="currentRunId",
     )
     tags: list[str]
-    metadata: dict[str, Any] | None = None
+    metadata: dict[str, JsonValue] | None = None
     closed_at: AwareDatetime | None = Field(
         default=None,
         alias="closedAt",
@@ -133,7 +131,7 @@ class CreateSessionRequestBody(_ApiModel):
         default=None,
         max_length=10,
     )
-    metadata: dict[str, Any] | None = None
+    metadata: dict[str, JsonValue] | None = None
     expires_at: AwareDatetime | None = Field(
         default=None,
         alias="expiresAt",
@@ -162,7 +160,7 @@ class UpdateSessionRequestBody(_ApiModel):
     """Body for PATCH /api/v1/sessions/{session}."""
 
     tags: list[str] | None = None
-    metadata: dict[str, Any] | None = None
+    metadata: dict[str, JsonValue] | None = None
     external_id: str | None = Field(
         default=None,
         alias="externalId",

@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import types as builtin_types
 import typing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Union, get_args, get_origin
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import find, given, settings
 from hypothesis import strategies as st
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
@@ -30,7 +30,7 @@ from triggerdev._models import _ApiModel
 _aware_datetimes = st.datetimes(
     min_value=datetime(2000, 1, 1),
     max_value=datetime(2100, 1, 1),
-    timezones=st.just(timezone.utc),
+    timezones=st.just(UTC),
 )
 
 _json_primitives = (
@@ -234,3 +234,16 @@ def test_roundtrip_json_serialize_deserialize(model_cls: type[_ApiModel], data: 
     deserialized = model_cls.model_validate_json(json_bytes)
     reserialized = deserialized.model_dump_json(by_alias=True)
     assert reserialized == json_bytes
+
+
+@pytest.mark.parametrize(
+    "model_cls",
+    ALL_MODELS,
+    ids=[m.__name__ for m in ALL_MODELS],
+)
+def test_roundtrip_minimal_instance(model_cls: type[_ApiModel]) -> None:
+    """Every model survives roundtrip with minimal required fields and None optionals."""
+    instance = find(_model_strategy(model_cls), lambda _: True, settings=settings(max_examples=1))
+    serialized = instance.model_dump(by_alias=True)
+    deserialized = model_cls.model_validate(serialized)
+    assert deserialized == instance

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC
 from typing import TYPE_CHECKING, Any
 
 import httpx2
@@ -246,12 +247,12 @@ class TestRunsReschedule:
     @respx.mock
     def test_reschedule_with_datetime(self, client: Client) -> None:
         import json
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         route = respx.post("https://api.trigger.dev/api/v1/runs/run_1234/reschedule").mock(
             return_value=httpx2.Response(200, json=RETRIEVE_RUN_RESPONSE)
         )
-        dt = datetime(2026, 12, 1, 15, 30, 0, tzinfo=timezone.utc)
+        dt = datetime(2026, 12, 1, 15, 30, 0, tzinfo=UTC)
         result = client.runs.reschedule("run_1234", delay=dt)
         assert isinstance(result, RetrieveRunResponse)
         body = json.loads(route.calls[0].request.read())

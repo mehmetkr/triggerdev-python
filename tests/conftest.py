@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
+import respx
+from hypothesis import HealthCheck, settings
 
 from triggerdev import Client
+
+settings.register_profile("ci", max_examples=200)
+settings.register_profile("dev", max_examples=10, suppress_health_check=[HealthCheck.too_slow])
+settings.load_profile(os.getenv("HYPOTHESIS_PROFILE", "dev"))
+
+respx.mock.assert_all_called = True
 
 
 @pytest.fixture
