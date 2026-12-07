@@ -10,8 +10,8 @@ import pytest
 import respx
 
 from triggerdev._exceptions import NotFoundError
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.runs import (
-    ListRunsResult,
     RetrieveRunResponse,
 )
 
@@ -59,8 +59,7 @@ class TestRunsList:
             )
         )
         result = client.runs.list()
-        assert isinstance(result, ListRunsResult)
-        assert result.data is not None
+        assert isinstance(result, SyncCursorPage)
         assert len(result.data) == 1
         assert result.data[0].id == "run_1"
         assert route.called
@@ -118,7 +117,7 @@ class TestRunsList:
             )
         )
         result = client.runs.list()
-        assert isinstance(result, ListRunsResult)
+        assert isinstance(result, SyncCursorPage)
         assert len(result.data) == 1
         assert result.data[0].status == "EXPIRED"
         assert route.called

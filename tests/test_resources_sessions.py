@@ -10,10 +10,10 @@ import pytest
 import respx
 
 from triggerdev._exceptions import NotFoundError
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.sessions import (
     CreatedSessionResponseBody,
     CreateSessionRequestBody,
-    ListSessionsResult,
     SessionObject,
     SessionTriggerConfig,
     UpdateSessionRequestBody,
@@ -69,8 +69,7 @@ class TestSessionsList:
             )
         )
         result = client.sessions.list()
-        assert isinstance(result, ListSessionsResult)
-        assert result.data is not None
+        assert isinstance(result, SyncCursorPage)
         assert len(result.data) == 1
         assert result.data[0].id == "session_1234"
         assert route.called

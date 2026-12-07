@@ -17,10 +17,11 @@ from triggerdev import Client
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-from triggerdev.types.errors import ErrorObject, ListErrorsResult
-from triggerdev.types.runs import ListRunsResult, RetrieveRunResponse, RunResultResponse
-from triggerdev.types.schedules import GetTimezonesResult, ListSchedulesResult
-from triggerdev.types.sessions import ListSessionsResult, SessionObject
+from triggerdev._pagination import SyncCursorPage, SyncOffsetPage
+from triggerdev.types.errors import ErrorObject
+from triggerdev.types.runs import RetrieveRunResponse, RunResultResponse
+from triggerdev.types.schedules import GetTimezonesResult
+from triggerdev.types.sessions import SessionObject
 from triggerdev.types.tasks import TriggerTaskResponse
 
 load_dotenv()
@@ -58,7 +59,7 @@ class TestSchedulesReadOnly:
 
     def test_list(self, live_client: Client) -> None:
         result = live_client.schedules.list()
-        assert isinstance(result, ListSchedulesResult)
+        assert isinstance(result, SyncOffsetPage)
         assert hasattr(result, "data")
 
 
@@ -66,7 +67,7 @@ class TestSchedulesReadOnly:
 class TestRunsReadOnly:
     def test_list(self, live_client: Client) -> None:
         result = live_client.runs.list(status=["COMPLETED"])
-        assert isinstance(result, ListRunsResult)
+        assert isinstance(result, SyncCursorPage)
         assert hasattr(result, "data")
 
 
@@ -106,7 +107,7 @@ class TestRunsListFiltered:
             task_identifier=["hello-world"],
             page_size=5,
         )
-        assert isinstance(result, ListRunsResult)
+        assert isinstance(result, SyncCursorPage)
         for run in result.data:
             assert run.task_identifier == "hello-world"
             assert run.status == "COMPLETED"
@@ -116,7 +117,7 @@ class TestRunsListFiltered:
 class TestErrorsReadOnly:
     def test_list(self, live_client: Client) -> None:
         result = live_client.errors.list()
-        assert isinstance(result, ListErrorsResult)
+        assert isinstance(result, SyncCursorPage)
         for item in result.data:
             assert isinstance(item, ErrorObject)
 
@@ -125,6 +126,6 @@ class TestErrorsReadOnly:
 class TestSessionsReadOnly:
     def test_list(self, live_client: Client) -> None:
         result = live_client.sessions.list()
-        assert isinstance(result, ListSessionsResult)
+        assert isinstance(result, SyncCursorPage)
         for item in result.data:
             assert isinstance(item, SessionObject)

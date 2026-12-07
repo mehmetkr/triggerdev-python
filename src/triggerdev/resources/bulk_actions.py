@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.bulk_actions import (
     AbortBulkActionResponse,
     BulkActionObject,
@@ -28,7 +29,7 @@ class BulkActions(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListBulkActionsResult:
+    ) -> SyncCursorPage[BulkActionObject]:
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -36,11 +37,17 @@ class BulkActions(SyncAPIResource):
             params["page[after]"] = cursor_after
         if cursor_before is not None:
             params["page[before]"] = cursor_before
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+        )
+        return SyncCursorPage[BulkActionObject].from_response(
+            data=result.data,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list(page_size=page_size, cursor_after=cursor),
         )
 
     def create(
@@ -78,7 +85,7 @@ class AsyncBulkActions(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListBulkActionsResult:
+    ) -> AsyncCursorPage[BulkActionObject]:
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -86,11 +93,17 @@ class AsyncBulkActions(AsyncAPIResource):
             params["page[after]"] = cursor_after
         if cursor_before is not None:
             params["page[before]"] = cursor_before
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+        )
+        return AsyncCursorPage[BulkActionObject].from_response(
+            data=result.data,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list(page_size=page_size, cursor_after=cursor),
         )
 
     async def create(

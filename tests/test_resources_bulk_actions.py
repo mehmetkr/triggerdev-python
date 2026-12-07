@@ -8,12 +8,12 @@ from typing import TYPE_CHECKING
 import httpx2
 import respx
 
+from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.bulk_actions import (
     AbortBulkActionResponse,
     BulkActionObject,
     CancelByRunIdsBody,
     CreateBulkActionResponse,
-    ListBulkActionsResult,
 )
 
 if TYPE_CHECKING:
@@ -38,7 +38,7 @@ class TestBulkActionsList:
             )
         )
         result = client.bulk_actions.list()
-        assert isinstance(result, ListBulkActionsResult)
+        assert isinstance(result, SyncCursorPage)
         assert route.called
 
     @respx.mock

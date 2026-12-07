@@ -9,9 +9,9 @@ import pytest
 import respx
 
 from triggerdev._exceptions import NotFoundError
+from triggerdev._pagination import SyncOffsetPage
 from triggerdev.types.schedules import (
     GetTimezonesResult,
-    ListSchedulesResult,
     ScheduleObject,
 )
 
@@ -39,8 +39,7 @@ class TestSchedulesList:
             )
         )
         result = client.schedules.list()
-        assert isinstance(result, ListSchedulesResult)
-        assert result.data is not None
+        assert isinstance(result, SyncOffsetPage)
         assert len(result.data) == 1
         assert result.data[0].id == "sched_1234"
         assert route.called

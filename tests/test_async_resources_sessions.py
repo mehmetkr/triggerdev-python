@@ -8,10 +8,10 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._pagination import AsyncCursorPage
 from triggerdev.types.sessions import (
     CreatedSessionResponseBody,
     CreateSessionRequestBody,
-    ListSessionsResult,
     SessionObject,
     SessionTriggerConfig,
     UpdateSessionRequestBody,
@@ -63,8 +63,7 @@ class TestAsyncSessionsList:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.sessions.list()
-        assert isinstance(result, ListSessionsResult)
-        assert result.data is not None
+        assert isinstance(result, AsyncCursorPage)
         assert len(result.data) == 1
         assert result.data[0].id == "session_1234"
         assert route.called

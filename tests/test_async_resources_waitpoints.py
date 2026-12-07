@@ -8,10 +8,10 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._pagination import AsyncCursorPage
 from triggerdev.types.waitpoints import (
     CompleteWaitpointTokenResponse,
     CreateWaitpointTokenResponse,
-    ListWaitpointTokensResult,
     WaitpointTokenObject,
 )
 
@@ -58,7 +58,7 @@ class TestAsyncWaitpointsListTokens:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.waitpoints.list_tokens()
-        assert isinstance(result, ListWaitpointTokensResult)
+        assert isinstance(result, AsyncCursorPage)
         assert route.called
 
 

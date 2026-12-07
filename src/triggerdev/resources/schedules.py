@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncOffsetPage, SyncOffsetPage
 from triggerdev.types.schedules import (
     GetTimezonesResult,
     ListSchedulesResult,
@@ -20,17 +21,25 @@ class Schedules(SyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
-    ) -> ListSchedulesResult:
+    ) -> SyncOffsetPage[ScheduleObject]:
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
         if per_page is not None:
             params["perPage"] = per_page
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+        )
+        pagination = result.pagination
+        return SyncOffsetPage[ScheduleObject].from_response(
+            data=result.data,
+            current_page=pagination.current_page if pagination else None,
+            total_pages=pagination.total_pages if pagination else None,
+            count=pagination.count if pagination else None,
+            make_next=lambda next_page: self.list(page=next_page, per_page=per_page),
         )
 
     def create(
@@ -134,17 +143,25 @@ class AsyncSchedules(AsyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
-    ) -> ListSchedulesResult:
+    ) -> AsyncOffsetPage[ScheduleObject]:
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
         if per_page is not None:
             params["perPage"] = per_page
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+        )
+        pagination = result.pagination
+        return AsyncOffsetPage[ScheduleObject].from_response(
+            data=result.data,
+            current_page=pagination.current_page if pagination else None,
+            total_pages=pagination.total_pages if pagination else None,
+            count=pagination.count if pagination else None,
+            make_next=lambda next_page: self.list(page=next_page, per_page=per_page),
         )
 
     async def create(

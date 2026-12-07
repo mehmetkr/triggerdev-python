@@ -8,7 +8,8 @@ import httpx2
 import respx
 
 from triggerdev import AsyncClient
-from triggerdev.types.runs import ListRunsResult, RetrieveRunResponse
+from triggerdev._pagination import AsyncCursorPage
+from triggerdev.types.runs import RetrieveRunResponse
 
 RETRIEVE_RUN_RESPONSE: dict[str, Any] = {
     "id": "run_1234",
@@ -52,8 +53,7 @@ class TestAsyncRunsList:
         )
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.runs.list()
-        assert isinstance(result, ListRunsResult)
-        assert result.data is not None
+        assert isinstance(result, AsyncCursorPage)
         assert len(result.data) == 1
         assert result.data[0].id == "run_1"
         assert route.called

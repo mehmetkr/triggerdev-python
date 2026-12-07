@@ -6,9 +6,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from triggerdev._base_client import RAW, AsyncAPIResource, SyncAPIResource
+from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev.types.runs import (
     AddTagsResponse,
     CancelRunResponse,
+    ListRunItem,
     ListRunsResult,
     ListRunStatus,
     ReplayRunResponse,
@@ -97,7 +99,7 @@ class Runs(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListRunsResult:
+    ) -> SyncCursorPage[ListRunItem]:
         params = _build_runs_filter_params(
             status=status,
             task_identifier=task_identifier,
@@ -114,11 +116,32 @@ class Runs(SyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return self._request(
+        result = self._request(
             "GET",
             "/api/v1/runs",
             cast_to=ListRunsResult,
             params=params or None,
+        )
+        pagination = result.pagination
+        return SyncCursorPage[ListRunItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
+                status=status,
+                task_identifier=task_identifier,
+                version=version,
+                bulk_action=bulk_action,
+                schedule=schedule,
+                is_test=is_test,
+                tag=tag,
+                error=error,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=cursor,
+            ),
         )
 
     def retrieve(self, run_id: str) -> RetrieveRunResponse:
@@ -298,7 +321,7 @@ class AsyncRuns(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
-    ) -> ListRunsResult:
+    ) -> AsyncCursorPage[ListRunItem]:
         params = _build_runs_filter_params(
             status=status,
             task_identifier=task_identifier,
@@ -315,11 +338,32 @@ class AsyncRuns(AsyncAPIResource):
             cursor_after=cursor_after,
             cursor_before=cursor_before,
         )
-        return await self._request(
+        result = await self._request(
             "GET",
             "/api/v1/runs",
             cast_to=ListRunsResult,
             params=params or None,
+        )
+        pagination = result.pagination
+        return AsyncCursorPage[ListRunItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
+                status=status,
+                task_identifier=task_identifier,
+                version=version,
+                bulk_action=bulk_action,
+                schedule=schedule,
+                is_test=is_test,
+                tag=tag,
+                error=error,
+                created_at_from=created_at_from,
+                created_at_to=created_at_to,
+                created_at_period=created_at_period,
+                page_size=page_size,
+                cursor_after=cursor,
+            ),
         )
 
     async def retrieve(self, run_id: str) -> RetrieveRunResponse:
