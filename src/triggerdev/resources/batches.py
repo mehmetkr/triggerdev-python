@@ -13,6 +13,14 @@ class Batches(SyncAPIResource):
     """Methods for retrieving batch status and results."""
 
     def retrieve(self, batch_id: str) -> BatchObject:
+        """Retrieve a batch by ID.
+
+        Args:
+            batch_id: The batch identifier.
+
+        Returns:
+            The batch object.
+        """
         return self._request(
             "GET",
             f"/api/v1/batches/{batch_id}",
@@ -20,6 +28,14 @@ class Batches(SyncAPIResource):
         )
 
     def results(self, batch_id: str) -> BatchResultsResponse:
+        """Retrieve the results of a batch.
+
+        Args:
+            batch_id: The batch identifier.
+
+        Returns:
+            The batch results.
+        """
         return self._request(
             "GET",
             f"/api/v1/batches/{batch_id}/results",
@@ -31,6 +47,14 @@ class AsyncBatches(AsyncAPIResource):
     """Async methods for retrieving batch status and results."""
 
     async def retrieve(self, batch_id: str) -> BatchObject:
+        """Retrieve a batch by ID.
+
+        Args:
+            batch_id: The batch identifier.
+
+        Returns:
+            The batch object.
+        """
         return await self._request(
             "GET",
             f"/api/v1/batches/{batch_id}",
@@ -38,6 +62,14 @@ class AsyncBatches(AsyncAPIResource):
         )
 
     async def results(self, batch_id: str) -> BatchResultsResponse:
+        """Retrieve the results of a batch.
+
+        Args:
+            batch_id: The batch identifier.
+
+        Returns:
+            The batch results.
+        """
         return await self._request(
             "GET",
             f"/api/v1/batches/{batch_id}/results",

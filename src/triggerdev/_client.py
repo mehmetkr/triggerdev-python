@@ -44,38 +44,47 @@ class Client(BaseClient):
 
     @cached_property
     def batches(self) -> Batches:
+        """Access the batches resource."""
         return Batches(self)
 
     @cached_property
     def bulk_actions(self) -> BulkActions:
+        """Access the bulk actions resource."""
         return BulkActions(self)
 
     @cached_property
     def errors(self) -> Errors:
+        """Access the errors resource."""
         return Errors(self)
 
     @cached_property
     def tasks(self) -> Tasks:
+        """Access the tasks resource."""
         return Tasks(self)
 
     @cached_property
     def runs(self) -> Runs:
+        """Access the runs resource."""
         return Runs(self)
 
     @cached_property
     def schedules(self) -> Schedules:
+        """Access the schedules resource."""
         return Schedules(self)
 
     @cached_property
     def sessions(self) -> Sessions:
+        """Access the sessions resource."""
         return Sessions(self)
 
     @cached_property
     def waitpoints(self) -> Waitpoints:
+        """Access the waitpoints resource."""
         return Waitpoints(self)
 
     @cached_property
     def webhooks(self) -> Webhooks:
+        """Access the webhooks resource."""
         return Webhooks(self)
 
     def __enter__(self) -> Client:
