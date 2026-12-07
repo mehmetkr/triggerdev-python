@@ -22,6 +22,15 @@ class Schedules(SyncAPIResource):
         page: int | None = None,
         per_page: int | None = None,
     ) -> SyncOffsetPage[ScheduleObject]:
+        """List all schedules
+
+        Args:
+            page: Page number (1-based).
+            per_page: Number of items per page.
+
+        Returns:
+            A page of schedule objects with offset-based pagination.
+        """
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
@@ -51,6 +60,18 @@ class Schedules(SyncAPIResource):
         external_id: str | None = None,
         timezone: str | None = None,
     ) -> ScheduleObject:
+        """Create a new schedule
+
+        Args:
+            task: The task identifier to schedule.
+            cron: Cron expression defining the schedule.
+            deduplication_key: Unique key to prevent duplicate schedules.
+            external_id: Optional external identifier.
+            timezone: IANA timezone for the cron expression.
+
+        Returns:
+            The created schedule object.
+        """
         body: dict[str, Any] = {
             "task": task,
             "cron": cron,
@@ -68,6 +89,14 @@ class Schedules(SyncAPIResource):
         )
 
     def retrieve(self, schedule_id: str) -> ScheduleObject:
+        """Retrieve a schedule by ID
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The schedule object.
+        """
         return self._request(
             "GET",
             f"/api/v1/schedules/{schedule_id}",
@@ -83,6 +112,18 @@ class Schedules(SyncAPIResource):
         external_id: str | None = None,
         timezone: str | None = None,
     ) -> ScheduleObject:
+        """Update an existing schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+            task: The task identifier to schedule.
+            cron: Cron expression defining the schedule.
+            external_id: Optional external identifier.
+            timezone: IANA timezone for the cron expression.
+
+        Returns:
+            The updated schedule object.
+        """
         body: dict[str, Any] = {
             "task": task,
             "cron": cron,
@@ -99,6 +140,11 @@ class Schedules(SyncAPIResource):
         )
 
     def delete(self, schedule_id: str) -> None:
+        """Delete a schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+        """
         self._request(
             "DELETE",
             f"/api/v1/schedules/{schedule_id}",
@@ -106,6 +152,14 @@ class Schedules(SyncAPIResource):
         )
 
     def activate(self, schedule_id: str) -> ScheduleObject:
+        """Activate a deactivated schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The activated schedule object.
+        """
         return self._request(
             "POST",
             f"/api/v1/schedules/{schedule_id}/activate",
@@ -113,6 +167,14 @@ class Schedules(SyncAPIResource):
         )
 
     def deactivate(self, schedule_id: str) -> ScheduleObject:
+        """Deactivate an active schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The deactivated schedule object.
+        """
         return self._request(
             "POST",
             f"/api/v1/schedules/{schedule_id}/deactivate",
@@ -124,6 +186,14 @@ class Schedules(SyncAPIResource):
         *,
         exclude_utc: bool = False,
     ) -> GetTimezonesResult:
+        """List available timezones
+
+        Args:
+            exclude_utc: Exclude UTC from the results.
+
+        Returns:
+            The list of supported IANA timezones.
+        """
         params: dict[str, Any] = {}
         if exclude_utc:
             params["excludeUtc"] = "true"
@@ -144,6 +214,15 @@ class AsyncSchedules(AsyncAPIResource):
         page: int | None = None,
         per_page: int | None = None,
     ) -> AsyncOffsetPage[ScheduleObject]:
+        """List all schedules
+
+        Args:
+            page: Page number (1-based).
+            per_page: Number of items per page.
+
+        Returns:
+            A page of schedule objects with offset-based pagination.
+        """
         params: dict[str, Any] = {}
         if page is not None:
             params["page"] = page
@@ -173,6 +252,18 @@ class AsyncSchedules(AsyncAPIResource):
         external_id: str | None = None,
         timezone: str | None = None,
     ) -> ScheduleObject:
+        """Create a new schedule
+
+        Args:
+            task: The task identifier to schedule.
+            cron: Cron expression defining the schedule.
+            deduplication_key: Unique key to prevent duplicate schedules.
+            external_id: Optional external identifier.
+            timezone: IANA timezone for the cron expression.
+
+        Returns:
+            The created schedule object.
+        """
         body: dict[str, Any] = {
             "task": task,
             "cron": cron,
@@ -190,6 +281,14 @@ class AsyncSchedules(AsyncAPIResource):
         )
 
     async def retrieve(self, schedule_id: str) -> ScheduleObject:
+        """Retrieve a schedule by ID
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The schedule object.
+        """
         return await self._request(
             "GET",
             f"/api/v1/schedules/{schedule_id}",
@@ -205,6 +304,18 @@ class AsyncSchedules(AsyncAPIResource):
         external_id: str | None = None,
         timezone: str | None = None,
     ) -> ScheduleObject:
+        """Update an existing schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+            task: The task identifier to schedule.
+            cron: Cron expression defining the schedule.
+            external_id: Optional external identifier.
+            timezone: IANA timezone for the cron expression.
+
+        Returns:
+            The updated schedule object.
+        """
         body: dict[str, Any] = {
             "task": task,
             "cron": cron,
@@ -221,6 +332,11 @@ class AsyncSchedules(AsyncAPIResource):
         )
 
     async def delete(self, schedule_id: str) -> None:
+        """Delete a schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+        """
         await self._request(
             "DELETE",
             f"/api/v1/schedules/{schedule_id}",
@@ -228,6 +344,14 @@ class AsyncSchedules(AsyncAPIResource):
         )
 
     async def activate(self, schedule_id: str) -> ScheduleObject:
+        """Activate a deactivated schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The activated schedule object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/schedules/{schedule_id}/activate",
@@ -235,6 +359,14 @@ class AsyncSchedules(AsyncAPIResource):
         )
 
     async def deactivate(self, schedule_id: str) -> ScheduleObject:
+        """Deactivate an active schedule
+
+        Args:
+            schedule_id: The schedule identifier.
+
+        Returns:
+            The deactivated schedule object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/schedules/{schedule_id}/deactivate",
@@ -246,6 +378,14 @@ class AsyncSchedules(AsyncAPIResource):
         *,
         exclude_utc: bool = False,
     ) -> GetTimezonesResult:
+        """List available timezones
+
+        Args:
+            exclude_utc: Exclude UTC from the results.
+
+        Returns:
+            The list of supported IANA timezones.
+        """
         params: dict[str, Any] = {}
         if exclude_utc:
             params["excludeUtc"] = "true"

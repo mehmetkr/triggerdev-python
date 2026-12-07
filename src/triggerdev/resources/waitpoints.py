@@ -65,6 +65,14 @@ class Waitpoints(SyncAPIResource):
         *,
         body: CreateWaitpointTokenRequest | None = None,
     ) -> CreateWaitpointTokenResponse:
+        """Create a new waitpoint token
+
+        Args:
+            body: Optional token creation request with tags and idempotency key.
+
+        Returns:
+            The created token with its ID and callback URL.
+        """
         return self._request(
             "POST",
             "/api/v1/waitpoints/tokens",
@@ -85,6 +93,23 @@ class Waitpoints(SyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> SyncCursorPage[WaitpointTokenObject]:
+        """List waitpoint tokens with optional filters
+
+        Args:
+            status: Filter by token statuses.
+            idempotency_key: Filter by idempotency key.
+            tags: Filter by tags.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by a named time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of waitpoint token objects. Use ``auto_paging_iter()``
+            to iterate across all pages automatically.
+        """
         params = _build_waitpoints_filter_params(
             status=status,
             idempotency_key=idempotency_key,
@@ -125,6 +150,16 @@ class Waitpoints(SyncAPIResource):
         *,
         body: dict[str, Any] | None = None,
     ) -> CompleteWaitpointTokenResponse:
+        """Complete a waitpoint token via its callback URL
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+            callback_hash: The callback hash for authentication.
+            body: Optional payload to pass to the waiting run.
+
+        Returns:
+            The completion response.
+        """
         return self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}/callback/{callback_hash}",
@@ -139,6 +174,15 @@ class Waitpoints(SyncAPIResource):
         *,
         body: CompleteWaitpointTokenRequest | None = None,
     ) -> CompleteWaitpointTokenResponse:
+        """Complete a waitpoint token
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+            body: Optional completion request with payload.
+
+        Returns:
+            The completion response.
+        """
         return self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}/complete",
@@ -147,6 +191,14 @@ class Waitpoints(SyncAPIResource):
         )
 
     def retrieve_token(self, waitpoint_id: str) -> WaitpointTokenObject:
+        """Retrieve a waitpoint token by ID
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+
+        Returns:
+            The waitpoint token object.
+        """
         return self._request(
             "GET",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}",
@@ -162,6 +214,14 @@ class AsyncWaitpoints(AsyncAPIResource):
         *,
         body: CreateWaitpointTokenRequest | None = None,
     ) -> CreateWaitpointTokenResponse:
+        """Create a new waitpoint token
+
+        Args:
+            body: Optional token creation request with tags and idempotency key.
+
+        Returns:
+            The created token with its ID and callback URL.
+        """
         return await self._request(
             "POST",
             "/api/v1/waitpoints/tokens",
@@ -182,6 +242,23 @@ class AsyncWaitpoints(AsyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> AsyncCursorPage[WaitpointTokenObject]:
+        """List waitpoint tokens with optional filters
+
+        Args:
+            status: Filter by token statuses.
+            idempotency_key: Filter by idempotency key.
+            tags: Filter by tags.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by a named time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of waitpoint token objects. Use ``auto_paging_iter()``
+            to iterate across all pages automatically.
+        """
         params = _build_waitpoints_filter_params(
             status=status,
             idempotency_key=idempotency_key,
@@ -222,6 +299,16 @@ class AsyncWaitpoints(AsyncAPIResource):
         *,
         body: dict[str, Any] | None = None,
     ) -> CompleteWaitpointTokenResponse:
+        """Complete a waitpoint token via its callback URL
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+            callback_hash: The callback hash for authentication.
+            body: Optional payload to pass to the waiting run.
+
+        Returns:
+            The completion response.
+        """
         return await self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}/callback/{callback_hash}",
@@ -236,6 +323,15 @@ class AsyncWaitpoints(AsyncAPIResource):
         *,
         body: CompleteWaitpointTokenRequest | None = None,
     ) -> CompleteWaitpointTokenResponse:
+        """Complete a waitpoint token
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+            body: Optional completion request with payload.
+
+        Returns:
+            The completion response.
+        """
         return await self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}/complete",
@@ -244,6 +340,14 @@ class AsyncWaitpoints(AsyncAPIResource):
         )
 
     async def retrieve_token(self, waitpoint_id: str) -> WaitpointTokenObject:
+        """Retrieve a waitpoint token by ID
+
+        Args:
+            waitpoint_id: The waitpoint token identifier.
+
+        Returns:
+            The waitpoint token object.
+        """
         return await self._request(
             "GET",
             f"/api/v1/waitpoints/tokens/{waitpoint_id}",

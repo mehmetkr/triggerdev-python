@@ -30,6 +30,17 @@ class BulkActions(SyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> SyncCursorPage[BulkActionObject]:
+        """List bulk actions
+
+        Args:
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of bulk action objects. Use ``auto_paging_iter()`` to
+            iterate across all pages automatically.
+        """
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -54,6 +65,16 @@ class BulkActions(SyncAPIResource):
         self,
         body: CancelByFilterBody | CancelByRunIdsBody | ReplayByFilterBody | ReplayByRunIdsBody,
     ) -> CreateBulkActionResponse:
+        """Create a bulk action (cancel or replay runs in bulk)
+
+        Args:
+            body: The bulk action request body. Use one of
+                ``CancelByFilterBody``, ``CancelByRunIdsBody``,
+                ``ReplayByFilterBody``, or ``ReplayByRunIdsBody``.
+
+        Returns:
+            The created bulk action response with its ID.
+        """
         return self._request(
             "POST",
             "/api/v1/bulk-actions",
@@ -62,6 +83,14 @@ class BulkActions(SyncAPIResource):
         )
 
     def retrieve(self, bulk_action_id: str) -> BulkActionObject:
+        """Retrieve a bulk action by ID
+
+        Args:
+            bulk_action_id: The bulk action identifier.
+
+        Returns:
+            The bulk action object with status and progress.
+        """
         return self._request(
             "GET",
             f"/api/v1/bulk-actions/{bulk_action_id}",
@@ -69,6 +98,14 @@ class BulkActions(SyncAPIResource):
         )
 
     def abort(self, bulk_action_id: str) -> AbortBulkActionResponse:
+        """Abort a running bulk action
+
+        Args:
+            bulk_action_id: The bulk action identifier.
+
+        Returns:
+            The abort response.
+        """
         return self._request(
             "POST",
             f"/api/v1/bulk-actions/{bulk_action_id}/abort",
@@ -86,6 +123,17 @@ class AsyncBulkActions(AsyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> AsyncCursorPage[BulkActionObject]:
+        """List bulk actions
+
+        Args:
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of bulk action objects. Use ``auto_paging_iter()`` to
+            iterate across all pages automatically.
+        """
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -110,6 +158,16 @@ class AsyncBulkActions(AsyncAPIResource):
         self,
         body: CancelByFilterBody | CancelByRunIdsBody | ReplayByFilterBody | ReplayByRunIdsBody,
     ) -> CreateBulkActionResponse:
+        """Create a bulk action (cancel or replay runs in bulk)
+
+        Args:
+            body: The bulk action request body. Use one of
+                ``CancelByFilterBody``, ``CancelByRunIdsBody``,
+                ``ReplayByFilterBody``, or ``ReplayByRunIdsBody``.
+
+        Returns:
+            The created bulk action response with its ID.
+        """
         return await self._request(
             "POST",
             "/api/v1/bulk-actions",
@@ -118,6 +176,14 @@ class AsyncBulkActions(AsyncAPIResource):
         )
 
     async def retrieve(self, bulk_action_id: str) -> BulkActionObject:
+        """Retrieve a bulk action by ID
+
+        Args:
+            bulk_action_id: The bulk action identifier.
+
+        Returns:
+            The bulk action object with status and progress.
+        """
         return await self._request(
             "GET",
             f"/api/v1/bulk-actions/{bulk_action_id}",
@@ -125,6 +191,14 @@ class AsyncBulkActions(AsyncAPIResource):
         )
 
     async def abort(self, bulk_action_id: str) -> AbortBulkActionResponse:
+        """Abort a running bulk action
+
+        Args:
+            bulk_action_id: The bulk action identifier.
+
+        Returns:
+            The abort response.
+        """
         return await self._request(
             "POST",
             f"/api/v1/bulk-actions/{bulk_action_id}/abort",
