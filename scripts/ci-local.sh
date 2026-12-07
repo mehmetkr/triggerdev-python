@@ -10,6 +10,7 @@ CI_YML="$REPO_ROOT/.github/workflows/ci.yml"
 ci_commands=$(grep -oE 'uv run [^ ].*' "$CI_YML" | sort -u)
 
 local_commands=$(sort -u <<'COMMANDS'
+uv run mkdocs build --strict
 uv run ruff check src/ tests/
 uv run ruff format --check src/ tests/
 uv run mypy src/
@@ -47,6 +48,10 @@ echo ""
 
 echo "=== test ==="
 uv run pytest -q
+echo ""
+
+echo "=== docs ==="
+uv run mkdocs build --strict
 echo ""
 
 echo "All checks passed."
