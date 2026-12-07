@@ -1,0 +1,85 @@
+site_name: triggerdev-python
+site_description: The first fully typed Python SDK for the Trigger.dev management API
+site_url: https://mehmetkr.github.io/triggerdev-python/
+repo_url: https://github.com/mehmetkr/triggerdev-python
+repo_name: mehmetkr/triggerdev-python
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            docstring_style: google
+            merge_init_into_class: true
+            show_if_no_docstring: false
+            separate_signature: true
+            signature_crossrefs: true
+            show_signature_annotations: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - API Reference:
+    - Client: reference/client.md
+    - Resources:
+        - Runs: reference/resources/runs.md
+        - Tasks: reference/resources/tasks.md
+        - Schedules: reference/resources/schedules.md
+        - Sessions: reference/resources/sessions.md
+        - Batches: reference/resources/batches.md
+        - Waitpoints: reference/resources/waitpoints.md
+        - Webhooks: reference/resources/webhooks.md
+        - Bulk Actions: reference/resources/bulk_actions.md
+        - Errors: reference/resources/errors.md
+    - Pagination: reference/pagination.md
+    - Streaming: reference/streaming.md
+    - Exceptions: reference/exceptions.md
+    - Types:
+        - Runs: reference/types/runs.md
+        - Tasks: reference/types/tasks.md
+        - Schedules: reference/types/schedules.md
+        - Sessions: reference/types/sessions.md
+        - Batches: reference/types/batches.md
+        - Waitpoints: reference/types/waitpoints.md
+        - Webhooks: reference/types/webhooks.md
+        - Bulk Actions: reference/types/bulk_actions.md
+        - Errors: reference/types/errors.md
+        - Shared: reference/types/shared.md
