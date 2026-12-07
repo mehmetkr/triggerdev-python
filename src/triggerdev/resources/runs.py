@@ -100,6 +100,27 @@ class Runs(SyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> SyncCursorPage[ListRunItem]:
+        """List runs with optional filters.
+
+        Args:
+            status: Filter by run status.
+            task_identifier: Filter by task identifier.
+            version: Filter by task version.
+            bulk_action: Filter by bulk action ID.
+            schedule: Filter by schedule ID.
+            is_test: Filter by test mode.
+            tag: Filter by tags.
+            error: Filter by error message.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of run list items.
+        """
         params = _build_runs_filter_params(
             status=status,
             task_identifier=task_identifier,
@@ -145,6 +166,14 @@ class Runs(SyncAPIResource):
         )
 
     def retrieve(self, run_id: str) -> RetrieveRunResponse:
+        """Retrieve a run by ID.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The run details.
+        """
         return self._request(
             "GET",
             f"/api/v3/runs/{run_id}",
@@ -152,6 +181,14 @@ class Runs(SyncAPIResource):
         )
 
     def result(self, run_id: str) -> RunResultResponse:
+        """Retrieve the output of a completed run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The run result.
+        """
         return self._request(
             "GET",
             f"/api/v1/runs/{run_id}/result",
@@ -159,6 +196,14 @@ class Runs(SyncAPIResource):
         )
 
     def events(self, run_id: str) -> dict[str, Any]:
+        """Retrieve events for a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The raw event data.
+        """
         return self._request(
             "GET",
             f"/api/v1/runs/{run_id}/events",
@@ -166,6 +211,14 @@ class Runs(SyncAPIResource):
         )
 
     def trace(self, run_id: str) -> dict[str, Any]:
+        """Retrieve the full trace for a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The raw trace data.
+        """
         return self._request(
             "GET",
             f"/api/v1/runs/{run_id}/trace",
@@ -179,6 +232,16 @@ class Runs(SyncAPIResource):
         page_size: int | None = None,
         page_after: str | None = None,
     ) -> dict[str, Any]:
+        """Retrieve a paginated trace for a run.
+
+        Args:
+            run_id: The run identifier.
+            page_size: Number of trace events per page.
+            page_after: Cursor for the next page of trace events.
+
+        Returns:
+            The raw paginated trace data.
+        """
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -212,6 +275,30 @@ class Runs(SyncAPIResource):
         max_duration: float | None = None,
         priority: float | None = None,
     ) -> ReplayRunResponse:
+        """Replay a run with optional overrides.
+
+        Args:
+            run_id: The run identifier.
+            payload: Override the original payload.
+            payload_type: Override the payload content type.
+            metadata: Override run metadata.
+            tags: Override run tags.
+            queue: Override the queue name.
+            concurrency_key: Override the concurrency key.
+            machine: Override the machine preset.
+            version: Override the task version.
+            region: Override the execution region.
+            delay: Delay before the replayed run starts.
+            ttl: Time-to-live for the replayed run.
+            idempotency_key: Idempotency key for the replay.
+            idempotency_key_ttl: TTL for the idempotency key.
+            max_attempts: Maximum retry attempts.
+            max_duration: Maximum run duration in seconds.
+            priority: Run priority.
+
+        Returns:
+            The replayed run.
+        """
         body: dict[str, Any] = {}
         if payload is not None:
             body["payload"] = payload
@@ -253,6 +340,14 @@ class Runs(SyncAPIResource):
         )
 
     def cancel(self, run_id: str) -> CancelRunResponse:
+        """Cancel a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The cancellation response.
+        """
         return self._request(
             "POST",
             f"/api/v2/runs/{run_id}/cancel",
@@ -265,6 +360,15 @@ class Runs(SyncAPIResource):
         *,
         delay: str | datetime,
     ) -> RetrieveRunResponse:
+        """Reschedule a delayed run.
+
+        Args:
+            run_id: The run identifier.
+            delay: New delay as an ISO 8601 duration or datetime.
+
+        Returns:
+            The updated run details.
+        """
         delay_val: str = delay.isoformat() if isinstance(delay, datetime) else delay
         return self._request(
             "POST",
@@ -279,6 +383,15 @@ class Runs(SyncAPIResource):
         *,
         metadata: dict[str, Any],
     ) -> UpdateMetadataResponse:
+        """Update metadata on a run.
+
+        Args:
+            run_id: The run identifier.
+            metadata: Key-value pairs to set as the run metadata.
+
+        Returns:
+            The updated metadata response.
+        """
         return self._request(
             "PUT",
             f"/api/v1/runs/{run_id}/metadata",
@@ -292,6 +405,15 @@ class Runs(SyncAPIResource):
         *,
         tags: _List[str] | str,
     ) -> AddTagsResponse:
+        """Add tags to a run.
+
+        Args:
+            run_id: The run identifier.
+            tags: One or more tags to add.
+
+        Returns:
+            The updated tags response.
+        """
         tag_list = [tags] if isinstance(tags, str) else tags
         return self._request(
             "POST",
@@ -322,6 +444,27 @@ class AsyncRuns(AsyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> AsyncCursorPage[ListRunItem]:
+        """List runs with optional filters.
+
+        Args:
+            status: Filter by run status.
+            task_identifier: Filter by task identifier.
+            version: Filter by task version.
+            bulk_action: Filter by bulk action ID.
+            schedule: Filter by schedule ID.
+            is_test: Filter by test mode.
+            tag: Filter by tags.
+            error: Filter by error message.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of run list items.
+        """
         params = _build_runs_filter_params(
             status=status,
             task_identifier=task_identifier,
@@ -367,6 +510,14 @@ class AsyncRuns(AsyncAPIResource):
         )
 
     async def retrieve(self, run_id: str) -> RetrieveRunResponse:
+        """Retrieve a run by ID.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The run details.
+        """
         return await self._request(
             "GET",
             f"/api/v3/runs/{run_id}",
@@ -374,6 +525,14 @@ class AsyncRuns(AsyncAPIResource):
         )
 
     async def result(self, run_id: str) -> RunResultResponse:
+        """Retrieve the output of a completed run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The run result.
+        """
         return await self._request(
             "GET",
             f"/api/v1/runs/{run_id}/result",
@@ -381,6 +540,14 @@ class AsyncRuns(AsyncAPIResource):
         )
 
     async def events(self, run_id: str) -> dict[str, Any]:
+        """Retrieve events for a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The raw event data.
+        """
         return await self._request(
             "GET",
             f"/api/v1/runs/{run_id}/events",
@@ -388,6 +555,14 @@ class AsyncRuns(AsyncAPIResource):
         )
 
     async def trace(self, run_id: str) -> dict[str, Any]:
+        """Retrieve the full trace for a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The raw trace data.
+        """
         return await self._request(
             "GET",
             f"/api/v1/runs/{run_id}/trace",
@@ -401,6 +576,16 @@ class AsyncRuns(AsyncAPIResource):
         page_size: int | None = None,
         page_after: str | None = None,
     ) -> dict[str, Any]:
+        """Retrieve a paginated trace for a run.
+
+        Args:
+            run_id: The run identifier.
+            page_size: Number of trace events per page.
+            page_after: Cursor for the next page of trace events.
+
+        Returns:
+            The raw paginated trace data.
+        """
         params: dict[str, Any] = {}
         if page_size is not None:
             params["page[size]"] = page_size
@@ -434,6 +619,30 @@ class AsyncRuns(AsyncAPIResource):
         max_duration: float | None = None,
         priority: float | None = None,
     ) -> ReplayRunResponse:
+        """Replay a run with optional overrides.
+
+        Args:
+            run_id: The run identifier.
+            payload: Override the original payload.
+            payload_type: Override the payload content type.
+            metadata: Override run metadata.
+            tags: Override run tags.
+            queue: Override the queue name.
+            concurrency_key: Override the concurrency key.
+            machine: Override the machine preset.
+            version: Override the task version.
+            region: Override the execution region.
+            delay: Delay before the replayed run starts.
+            ttl: Time-to-live for the replayed run.
+            idempotency_key: Idempotency key for the replay.
+            idempotency_key_ttl: TTL for the idempotency key.
+            max_attempts: Maximum retry attempts.
+            max_duration: Maximum run duration in seconds.
+            priority: Run priority.
+
+        Returns:
+            The replayed run.
+        """
         body: dict[str, Any] = {}
         if payload is not None:
             body["payload"] = payload
@@ -475,6 +684,14 @@ class AsyncRuns(AsyncAPIResource):
         )
 
     async def cancel(self, run_id: str) -> CancelRunResponse:
+        """Cancel a run.
+
+        Args:
+            run_id: The run identifier.
+
+        Returns:
+            The cancellation response.
+        """
         return await self._request(
             "POST",
             f"/api/v2/runs/{run_id}/cancel",
@@ -487,6 +704,15 @@ class AsyncRuns(AsyncAPIResource):
         *,
         delay: str | datetime,
     ) -> RetrieveRunResponse:
+        """Reschedule a delayed run.
+
+        Args:
+            run_id: The run identifier.
+            delay: New delay as an ISO 8601 duration or datetime.
+
+        Returns:
+            The updated run details.
+        """
         delay_val: str = delay.isoformat() if isinstance(delay, datetime) else delay
         return await self._request(
             "POST",
@@ -501,6 +727,15 @@ class AsyncRuns(AsyncAPIResource):
         *,
         metadata: dict[str, Any],
     ) -> UpdateMetadataResponse:
+        """Update metadata on a run.
+
+        Args:
+            run_id: The run identifier.
+            metadata: Key-value pairs to set as the run metadata.
+
+        Returns:
+            The updated metadata response.
+        """
         return await self._request(
             "PUT",
             f"/api/v1/runs/{run_id}/metadata",
@@ -514,6 +749,15 @@ class AsyncRuns(AsyncAPIResource):
         *,
         tags: _List[str] | str,
     ) -> AddTagsResponse:
+        """Add tags to a run.
+
+        Args:
+            run_id: The run identifier.
+            tags: One or more tags to add.
+
+        Returns:
+            The updated tags response.
+        """
         tag_list = [tags] if isinstance(tags, str) else tags
         return await self._request(
             "POST",

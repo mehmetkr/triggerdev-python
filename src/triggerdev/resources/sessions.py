@@ -71,6 +71,14 @@ class Sessions(SyncAPIResource):
         *,
         body: CreateSessionRequestBody,
     ) -> CreatedSessionResponseBody:
+        """Create a new session.
+
+        Args:
+            body: The session creation request body.
+
+        Returns:
+            The created session response.
+        """
         return self._request(
             "POST",
             "/api/v1/sessions",
@@ -93,6 +101,24 @@ class Sessions(SyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> SyncCursorPage[SessionObject]:
+        """List sessions with optional filters.
+
+        Args:
+            session_type: Filter by session type.
+            tags: Filter by tags.
+            task_identifier: Filter by task identifier.
+            external_id: Filter by external identifier.
+            status: Filter by session status.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of session objects.
+        """
         params = _build_sessions_filter_params(
             session_type=session_type,
             tags=tags,
@@ -132,6 +158,14 @@ class Sessions(SyncAPIResource):
         )
 
     def retrieve(self, session_id: str) -> SessionObject:
+        """Retrieve a session by ID.
+
+        Args:
+            session_id: The session identifier.
+
+        Returns:
+            The session object.
+        """
         return self._request(
             "GET",
             f"/api/v1/sessions/{session_id}",
@@ -144,6 +178,15 @@ class Sessions(SyncAPIResource):
         *,
         body: UpdateSessionRequestBody,
     ) -> SessionObject:
+        """Update a session.
+
+        Args:
+            session_id: The session identifier.
+            body: The session update request body.
+
+        Returns:
+            The updated session object.
+        """
         return self._request(
             "PATCH",
             f"/api/v1/sessions/{session_id}",
@@ -157,6 +200,15 @@ class Sessions(SyncAPIResource):
         *,
         body: CloseSessionRequestBody | None = None,
     ) -> SessionObject:
+        """Close a session.
+
+        Args:
+            session_id: The session identifier.
+            body: Optional close request body.
+
+        Returns:
+            The closed session object.
+        """
         return self._request(
             "POST",
             f"/api/v1/sessions/{session_id}/close",
@@ -173,6 +225,14 @@ class AsyncSessions(AsyncAPIResource):
         *,
         body: CreateSessionRequestBody,
     ) -> CreatedSessionResponseBody:
+        """Create a new session.
+
+        Args:
+            body: The session creation request body.
+
+        Returns:
+            The created session response.
+        """
         return await self._request(
             "POST",
             "/api/v1/sessions",
@@ -195,6 +255,24 @@ class AsyncSessions(AsyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> AsyncCursorPage[SessionObject]:
+        """List sessions with optional filters.
+
+        Args:
+            session_type: Filter by session type.
+            tags: Filter by tags.
+            task_identifier: Filter by task identifier.
+            external_id: Filter by external identifier.
+            status: Filter by session status.
+            created_at_from: Filter by creation date lower bound.
+            created_at_to: Filter by creation date upper bound.
+            created_at_period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of session objects.
+        """
         params = _build_sessions_filter_params(
             session_type=session_type,
             tags=tags,
@@ -234,6 +312,14 @@ class AsyncSessions(AsyncAPIResource):
         )
 
     async def retrieve(self, session_id: str) -> SessionObject:
+        """Retrieve a session by ID.
+
+        Args:
+            session_id: The session identifier.
+
+        Returns:
+            The session object.
+        """
         return await self._request(
             "GET",
             f"/api/v1/sessions/{session_id}",
@@ -246,6 +332,15 @@ class AsyncSessions(AsyncAPIResource):
         *,
         body: UpdateSessionRequestBody,
     ) -> SessionObject:
+        """Update a session.
+
+        Args:
+            session_id: The session identifier.
+            body: The session update request body.
+
+        Returns:
+            The updated session object.
+        """
         return await self._request(
             "PATCH",
             f"/api/v1/sessions/{session_id}",
@@ -259,6 +354,15 @@ class AsyncSessions(AsyncAPIResource):
         *,
         body: CloseSessionRequestBody | None = None,
     ) -> SessionObject:
+        """Close a session.
+
+        Args:
+            session_id: The session identifier.
+            body: Optional close request body.
+
+        Returns:
+            The closed session object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/sessions/{session_id}/close",

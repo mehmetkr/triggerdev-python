@@ -44,38 +44,47 @@ class AsyncClient(AsyncBaseClient):
 
     @cached_property
     def batches(self) -> AsyncBatches:
+        """Access the batches resource."""
         return AsyncBatches(self)
 
     @cached_property
     def bulk_actions(self) -> AsyncBulkActions:
+        """Access the bulk actions resource."""
         return AsyncBulkActions(self)
 
     @cached_property
     def errors(self) -> AsyncErrors:
+        """Access the errors resource."""
         return AsyncErrors(self)
 
     @cached_property
     def tasks(self) -> AsyncTasks:
+        """Access the tasks resource."""
         return AsyncTasks(self)
 
     @cached_property
     def runs(self) -> AsyncRuns:
+        """Access the runs resource."""
         return AsyncRuns(self)
 
     @cached_property
     def schedules(self) -> AsyncSchedules:
+        """Access the schedules resource."""
         return AsyncSchedules(self)
 
     @cached_property
     def sessions(self) -> AsyncSessions:
+        """Access the sessions resource."""
         return AsyncSessions(self)
 
     @cached_property
     def waitpoints(self) -> AsyncWaitpoints:
+        """Access the waitpoints resource."""
         return AsyncWaitpoints(self)
 
     @cached_property
     def webhooks(self) -> AsyncWebhooks:
+        """Access the webhooks resource."""
         return AsyncWebhooks(self)
 
     async def __aenter__(self) -> AsyncClient:

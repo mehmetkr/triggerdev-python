@@ -76,6 +76,23 @@ class Errors(SyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> SyncCursorPage[ErrorListItem]:
+        """List error groups with optional filters.
+
+        Args:
+            task_identifier: Filter by task identifier.
+            version: Filter by task version.
+            status: Filter by error status.
+            search: Search term for error messages.
+            from_date: Filter by creation date lower bound.
+            to_date: Filter by creation date upper bound.
+            period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of error list items.
+        """
         params = _build_errors_filter_params(
             task_identifier=task_identifier,
             version=version,
@@ -113,6 +130,14 @@ class Errors(SyncAPIResource):
         )
 
     def retrieve(self, error_id: str) -> ErrorObject:
+        """Retrieve an error group by ID.
+
+        Args:
+            error_id: The error group identifier.
+
+        Returns:
+            The error object.
+        """
         return self._request(
             "GET",
             f"/api/v1/errors/{error_id}",
@@ -125,6 +150,15 @@ class Errors(SyncAPIResource):
         *,
         body: ResolveErrorBody | None = None,
     ) -> ErrorObject:
+        """Mark an error group as resolved.
+
+        Args:
+            error_id: The error group identifier.
+            body: Optional resolve request body.
+
+        Returns:
+            The updated error object.
+        """
         return self._request(
             "POST",
             f"/api/v1/errors/{error_id}/resolve",
@@ -138,6 +172,15 @@ class Errors(SyncAPIResource):
         *,
         body: IgnoreErrorBody | None = None,
     ) -> ErrorObject:
+        """Mark an error group as ignored.
+
+        Args:
+            error_id: The error group identifier.
+            body: Optional ignore request body.
+
+        Returns:
+            The updated error object.
+        """
         return self._request(
             "POST",
             f"/api/v1/errors/{error_id}/ignore",
@@ -146,6 +189,14 @@ class Errors(SyncAPIResource):
         )
 
     def unresolve(self, error_id: str) -> ErrorObject:
+        """Mark a resolved error group as unresolved.
+
+        Args:
+            error_id: The error group identifier.
+
+        Returns:
+            The updated error object.
+        """
         return self._request(
             "POST",
             f"/api/v1/errors/{error_id}/unresolve",
@@ -170,6 +221,23 @@ class AsyncErrors(AsyncAPIResource):
         cursor_after: str | None = None,
         cursor_before: str | None = None,
     ) -> AsyncCursorPage[ErrorListItem]:
+        """List error groups with optional filters.
+
+        Args:
+            task_identifier: Filter by task identifier.
+            version: Filter by task version.
+            status: Filter by error status.
+            search: Search term for error messages.
+            from_date: Filter by creation date lower bound.
+            to_date: Filter by creation date upper bound.
+            period: Filter by relative time period.
+            page_size: Number of items per page.
+            cursor_after: Cursor for the next page.
+            cursor_before: Cursor for the previous page.
+
+        Returns:
+            A page of error list items.
+        """
         params = _build_errors_filter_params(
             task_identifier=task_identifier,
             version=version,
@@ -207,6 +275,14 @@ class AsyncErrors(AsyncAPIResource):
         )
 
     async def retrieve(self, error_id: str) -> ErrorObject:
+        """Retrieve an error group by ID.
+
+        Args:
+            error_id: The error group identifier.
+
+        Returns:
+            The error object.
+        """
         return await self._request(
             "GET",
             f"/api/v1/errors/{error_id}",
@@ -219,6 +295,15 @@ class AsyncErrors(AsyncAPIResource):
         *,
         body: ResolveErrorBody | None = None,
     ) -> ErrorObject:
+        """Mark an error group as resolved.
+
+        Args:
+            error_id: The error group identifier.
+            body: Optional resolve request body.
+
+        Returns:
+            The updated error object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/errors/{error_id}/resolve",
@@ -232,6 +317,15 @@ class AsyncErrors(AsyncAPIResource):
         *,
         body: IgnoreErrorBody | None = None,
     ) -> ErrorObject:
+        """Mark an error group as ignored.
+
+        Args:
+            error_id: The error group identifier.
+            body: Optional ignore request body.
+
+        Returns:
+            The updated error object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/errors/{error_id}/ignore",
@@ -240,6 +334,14 @@ class AsyncErrors(AsyncAPIResource):
         )
 
     async def unresolve(self, error_id: str) -> ErrorObject:
+        """Mark a resolved error group as unresolved.
+
+        Args:
+            error_id: The error group identifier.
+
+        Returns:
+            The updated error object.
+        """
         return await self._request(
             "POST",
             f"/api/v1/errors/{error_id}/unresolve",
