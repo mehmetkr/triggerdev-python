@@ -33,24 +33,13 @@ class Schedules(SyncAPIResource):
             cast_to=ListSchedulesResult,
             params=params or None,
         )
-        current_page = result.pagination.current_page if result.pagination else None
-        total_pages = result.pagination.total_pages if result.pagination else None
-        count = result.pagination.count if result.pagination else None
-        next_page_num = (current_page + 1) if current_page is not None else None
-
-        def fetch_next() -> SyncOffsetPage[ScheduleObject]:
-            return self.list(
-                page=next_page_num,
-                per_page=per_page,
-            )
-
-        has_next = current_page is not None and total_pages is not None and current_page < total_pages
-        return SyncOffsetPage(
+        pagination = result.pagination
+        return SyncOffsetPage[ScheduleObject].from_response(
             data=result.data,
-            current_page=current_page,
-            total_pages=total_pages,
-            count=count,
-            fetch_next=fetch_next if has_next else None,
+            current_page=pagination.current_page if pagination else None,
+            total_pages=pagination.total_pages if pagination else None,
+            count=pagination.count if pagination else None,
+            make_next=lambda next_page: self.list(page=next_page, per_page=per_page),
         )
 
     def create(
@@ -166,24 +155,13 @@ class AsyncSchedules(AsyncAPIResource):
             cast_to=ListSchedulesResult,
             params=params or None,
         )
-        current_page = result.pagination.current_page if result.pagination else None
-        total_pages = result.pagination.total_pages if result.pagination else None
-        count = result.pagination.count if result.pagination else None
-        next_page_num = (current_page + 1) if current_page is not None else None
-
-        async def fetch_next() -> AsyncOffsetPage[ScheduleObject]:
-            return await self.list(
-                page=next_page_num,
-                per_page=per_page,
-            )
-
-        has_next = current_page is not None and total_pages is not None and current_page < total_pages
-        return AsyncOffsetPage(
+        pagination = result.pagination
+        return AsyncOffsetPage[ScheduleObject].from_response(
             data=result.data,
-            current_page=current_page,
-            total_pages=total_pages,
-            count=count,
-            fetch_next=fetch_next if has_next else None,
+            current_page=pagination.current_page if pagination else None,
+            total_pages=pagination.total_pages if pagination else None,
+            count=pagination.count if pagination else None,
+            make_next=lambda next_page: self.list(page=next_page, per_page=per_page),
         )
 
     async def create(

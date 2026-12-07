@@ -179,25 +179,19 @@ class Webhooks(SyncAPIResource):
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next
-        prev_cursor = result.pagination.previous
-
-        def fetch_next() -> SyncCursorPage[WebhookDeliveryListItem]:
-            return self.list_deliveries(
+        return SyncCursorPage[WebhookDeliveryListItem].from_response(
+            data=result.data,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list_deliveries(
                 endpoint=endpoint,
                 status=status,
                 period=period,
                 from_date=from_date,
                 to_date=to_date,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return SyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:
@@ -344,25 +338,19 @@ class AsyncWebhooks(AsyncAPIResource):
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next
-        prev_cursor = result.pagination.previous
-
-        async def fetch_next() -> AsyncCursorPage[WebhookDeliveryListItem]:
-            return await self.list_deliveries(
+        return AsyncCursorPage[WebhookDeliveryListItem].from_response(
+            data=result.data,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list_deliveries(
                 endpoint=endpoint,
                 status=status,
                 period=period,
                 from_date=from_date,
                 to_date=to_date,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return AsyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     async def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:

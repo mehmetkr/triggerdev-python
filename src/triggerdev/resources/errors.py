@@ -94,11 +94,12 @@ class Errors(SyncAPIResource):
             cast_to=ListErrorsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        def fetch_next() -> SyncCursorPage[ErrorListItem]:
-            return self.list(
+        pagination = result.pagination
+        return SyncCursorPage[ErrorListItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 task_identifier=task_identifier,
                 version=version,
                 status=status,
@@ -107,14 +108,8 @@ class Errors(SyncAPIResource):
                 to_date=to_date,
                 period=period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return SyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     def retrieve(self, error_id: str) -> ErrorObject:
@@ -193,11 +188,12 @@ class AsyncErrors(AsyncAPIResource):
             cast_to=ListErrorsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        async def fetch_next() -> AsyncCursorPage[ErrorListItem]:
-            return await self.list(
+        pagination = result.pagination
+        return AsyncCursorPage[ErrorListItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 task_identifier=task_identifier,
                 version=version,
                 status=status,
@@ -206,14 +202,8 @@ class AsyncErrors(AsyncAPIResource):
                 to_date=to_date,
                 period=period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return AsyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     async def retrieve(self, error_id: str) -> ErrorObject:

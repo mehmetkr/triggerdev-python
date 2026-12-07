@@ -112,11 +112,12 @@ class Sessions(SyncAPIResource):
             cast_to=ListSessionsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        def fetch_next() -> SyncCursorPage[SessionObject]:
-            return self.list(
+        pagination = result.pagination
+        return SyncCursorPage[SessionObject].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 session_type=session_type,
                 tags=tags,
                 task_identifier=task_identifier,
@@ -126,14 +127,8 @@ class Sessions(SyncAPIResource):
                 created_at_to=created_at_to,
                 created_at_period=created_at_period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return SyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     def retrieve(self, session_id: str) -> SessionObject:
@@ -219,11 +214,12 @@ class AsyncSessions(AsyncAPIResource):
             cast_to=ListSessionsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        async def fetch_next() -> AsyncCursorPage[SessionObject]:
-            return await self.list(
+        pagination = result.pagination
+        return AsyncCursorPage[SessionObject].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 session_type=session_type,
                 tags=tags,
                 task_identifier=task_identifier,
@@ -233,14 +229,8 @@ class AsyncSessions(AsyncAPIResource):
                 created_at_to=created_at_to,
                 created_at_period=created_at_period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return AsyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     async def retrieve(self, session_id: str) -> SessionObject:

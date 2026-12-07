@@ -43,20 +43,11 @@ class BulkActions(SyncAPIResource):
             cast_to=ListBulkActionsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next
-        prev_cursor = result.pagination.previous
-
-        def fetch_next() -> SyncCursorPage[BulkActionObject]:
-            return self.list(
-                page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return SyncCursorPage(
+        return SyncCursorPage[BulkActionObject].from_response(
             data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list(page_size=page_size, cursor_after=cursor),
         )
 
     def create(
@@ -108,20 +99,11 @@ class AsyncBulkActions(AsyncAPIResource):
             cast_to=ListBulkActionsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next
-        prev_cursor = result.pagination.previous
-
-        async def fetch_next() -> AsyncCursorPage[BulkActionObject]:
-            return await self.list(
-                page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return AsyncCursorPage(
+        return AsyncCursorPage[BulkActionObject].from_response(
             data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+            next_cursor=result.pagination.next,
+            previous_cursor=result.pagination.previous,
+            make_next=lambda cursor: self.list(page_size=page_size, cursor_after=cursor),
         )
 
     async def create(

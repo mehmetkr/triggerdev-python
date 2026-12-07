@@ -122,11 +122,12 @@ class Runs(SyncAPIResource):
             cast_to=ListRunsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        def fetch_next() -> SyncCursorPage[ListRunItem]:
-            return self.list(
+        pagination = result.pagination
+        return SyncCursorPage[ListRunItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 status=status,
                 task_identifier=task_identifier,
                 version=version,
@@ -139,14 +140,8 @@ class Runs(SyncAPIResource):
                 created_at_to=created_at_to,
                 created_at_period=created_at_period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return SyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     def retrieve(self, run_id: str) -> RetrieveRunResponse:
@@ -349,11 +344,12 @@ class AsyncRuns(AsyncAPIResource):
             cast_to=ListRunsResult,
             params=params or None,
         )
-        next_cursor = result.pagination.next if result.pagination else None
-        prev_cursor = result.pagination.previous if result.pagination else None
-
-        async def fetch_next() -> AsyncCursorPage[ListRunItem]:
-            return await self.list(
+        pagination = result.pagination
+        return AsyncCursorPage[ListRunItem].from_response(
+            data=result.data,
+            next_cursor=pagination.next if pagination else None,
+            previous_cursor=pagination.previous if pagination else None,
+            make_next=lambda cursor: self.list(
                 status=status,
                 task_identifier=task_identifier,
                 version=version,
@@ -366,14 +362,8 @@ class AsyncRuns(AsyncAPIResource):
                 created_at_to=created_at_to,
                 created_at_period=created_at_period,
                 page_size=page_size,
-                cursor_after=next_cursor,
-            )
-
-        return AsyncCursorPage(
-            data=result.data,
-            next_cursor=next_cursor,
-            previous_cursor=prev_cursor,
-            fetch_next=fetch_next if next_cursor else None,
+                cursor_after=cursor,
+            ),
         )
 
     async def retrieve(self, run_id: str) -> RetrieveRunResponse:

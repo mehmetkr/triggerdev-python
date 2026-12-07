@@ -31,6 +31,21 @@ class SyncCursorPage(Generic[_T]):
         self._previous_cursor = previous_cursor
         self._fetch_next = fetch_next
 
+    @classmethod
+    def from_response(
+        cls,
+        data: list[_T] | None,
+        next_cursor: str | None,
+        previous_cursor: str | None,
+        make_next: Callable[[str], SyncCursorPage[_T]] | None = None,
+    ) -> SyncCursorPage[_T]:
+        return cls(
+            data=data,
+            next_cursor=next_cursor,
+            previous_cursor=previous_cursor,
+            fetch_next=(lambda: make_next(next_cursor)) if next_cursor and make_next else None,
+        )
+
     def __iter__(self) -> Iterator[_T]:
         return iter(self.data)
 
@@ -72,6 +87,21 @@ class AsyncCursorPage(Generic[_T]):
         self._next_cursor = next_cursor
         self._previous_cursor = previous_cursor
         self._fetch_next = fetch_next
+
+    @classmethod
+    def from_response(
+        cls,
+        data: list[_T] | None,
+        next_cursor: str | None,
+        previous_cursor: str | None,
+        make_next: Callable[[str], Awaitable[AsyncCursorPage[_T]]] | None = None,
+    ) -> AsyncCursorPage[_T]:
+        return cls(
+            data=data,
+            next_cursor=next_cursor,
+            previous_cursor=previous_cursor,
+            fetch_next=(lambda: make_next(next_cursor)) if next_cursor and make_next else None,
+        )
 
     async def __aiter__(self) -> AsyncIterator[_T]:
         for item in self.data:
@@ -119,6 +149,37 @@ class SyncOffsetPage(Generic[_T]):
         self._count = count
         self._fetch_next = fetch_next
 
+    @classmethod
+    def from_response(
+        cls,
+        data: list[_T] | None,
+        current_page: int | None,
+        total_pages: int | None,
+        count: int | None,
+        make_next: Callable[[int], SyncOffsetPage[_T]] | None = None,
+    ) -> SyncOffsetPage[_T]:
+        fetch_next: Callable[[], SyncOffsetPage[_T]] | None = None
+        if (
+            current_page is not None
+            and total_pages is not None
+            and current_page < total_pages
+            and make_next is not None
+        ):
+            next_page = current_page + 1
+
+            def _fetch() -> SyncOffsetPage[_T]:
+                return make_next(next_page)
+
+            fetch_next = _fetch
+
+        return cls(
+            data=data,
+            current_page=current_page,
+            total_pages=total_pages,
+            count=count,
+            fetch_next=fetch_next,
+        )
+
     def __iter__(self) -> Iterator[_T]:
         return iter(self.data)
 
@@ -164,6 +225,37 @@ class AsyncOffsetPage(Generic[_T]):
         self._total_pages = total_pages
         self._count = count
         self._fetch_next = fetch_next
+
+    @classmethod
+    def from_response(
+        cls,
+        data: list[_T] | None,
+        current_page: int | None,
+        total_pages: int | None,
+        count: int | None,
+        make_next: Callable[[int], Awaitable[AsyncOffsetPage[_T]]] | None = None,
+    ) -> AsyncOffsetPage[_T]:
+        fetch_next: Callable[[], Awaitable[AsyncOffsetPage[_T]]] | None = None
+        if (
+            current_page is not None
+            and total_pages is not None
+            and current_page < total_pages
+            and make_next is not None
+        ):
+            next_page = current_page + 1
+
+            def _fetch() -> Awaitable[AsyncOffsetPage[_T]]:
+                return make_next(next_page)
+
+            fetch_next = _fetch
+
+        return cls(
+            data=data,
+            current_page=current_page,
+            total_pages=total_pages,
+            count=count,
+            fetch_next=fetch_next,
+        )
 
     async def __aiter__(self) -> AsyncIterator[_T]:
         for item in self.data:
