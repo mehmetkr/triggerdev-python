@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._url import quote
 from triggerdev.types.batches import (
     BatchObject,
     BatchResultsResponse,
@@ -23,7 +24,7 @@ class Batches(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/batches/{batch_id}",
+            f"/api/v1/batches/{quote(batch_id)}",
             cast_to=BatchObject,
         )
 
@@ -38,7 +39,7 @@ class Batches(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/batches/{batch_id}/results",
+            f"/api/v1/batches/{quote(batch_id)}/results",
             cast_to=BatchResultsResponse,
         )
 
@@ -57,7 +58,7 @@ class AsyncBatches(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/batches/{batch_id}",
+            f"/api/v1/batches/{quote(batch_id)}",
             cast_to=BatchObject,
         )
 
@@ -72,6 +73,6 @@ class AsyncBatches(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/batches/{batch_id}/results",
+            f"/api/v1/batches/{quote(batch_id)}/results",
             cast_to=BatchResultsResponse,
         )

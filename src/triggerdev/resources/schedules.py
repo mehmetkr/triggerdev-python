@@ -6,6 +6,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncOffsetPage, SyncOffsetPage
+from triggerdev._url import quote
 from triggerdev.types.schedules import (
     GetTimezonesResult,
     ListSchedulesResult,
@@ -99,7 +100,7 @@ class Schedules(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
         )
 
@@ -134,7 +135,7 @@ class Schedules(SyncAPIResource):
             body["timezone"] = timezone
         return self._request(
             "PUT",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
             body=body,
         )
@@ -147,7 +148,7 @@ class Schedules(SyncAPIResource):
         """
         self._request(
             "DELETE",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=None,
         )
 
@@ -162,7 +163,7 @@ class Schedules(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/schedules/{schedule_id}/activate",
+            f"/api/v1/schedules/{quote(schedule_id)}/activate",
             cast_to=ScheduleObject,
         )
 
@@ -177,7 +178,7 @@ class Schedules(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/schedules/{schedule_id}/deactivate",
+            f"/api/v1/schedules/{quote(schedule_id)}/deactivate",
             cast_to=ScheduleObject,
         )
 
@@ -291,7 +292,7 @@ class AsyncSchedules(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
         )
 
@@ -326,7 +327,7 @@ class AsyncSchedules(AsyncAPIResource):
             body["timezone"] = timezone
         return await self._request(
             "PUT",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
             body=body,
         )
@@ -339,7 +340,7 @@ class AsyncSchedules(AsyncAPIResource):
         """
         await self._request(
             "DELETE",
-            f"/api/v1/schedules/{schedule_id}",
+            f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=None,
         )
 
@@ -354,7 +355,7 @@ class AsyncSchedules(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/schedules/{schedule_id}/activate",
+            f"/api/v1/schedules/{quote(schedule_id)}/activate",
             cast_to=ScheduleObject,
         )
 
@@ -369,7 +370,7 @@ class AsyncSchedules(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/schedules/{schedule_id}/deactivate",
+            f"/api/v1/schedules/{quote(schedule_id)}/deactivate",
             cast_to=ScheduleObject,
         )
 

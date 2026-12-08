@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
+from triggerdev._url import quote
 from triggerdev.types.tasks import (
     BatchTriggerTaskResponse,
     TriggerTaskResponse,
@@ -42,7 +43,7 @@ class Tasks(SyncAPIResource):
             body["options"] = options
         return self._request(
             "POST",
-            f"/api/v1/tasks/{task_id}/trigger",
+            f"/api/v1/tasks/{quote(task_id)}/trigger",
             cast_to=TriggerTaskResponse,
             body=body,
         )
@@ -64,7 +65,7 @@ class Tasks(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/tasks/{task_id}/batch",
+            f"/api/v1/tasks/{quote(task_id)}/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
         )
@@ -121,7 +122,7 @@ class AsyncTasks(AsyncAPIResource):
             body["options"] = options
         return await self._request(
             "POST",
-            f"/api/v1/tasks/{task_id}/trigger",
+            f"/api/v1/tasks/{quote(task_id)}/trigger",
             cast_to=TriggerTaskResponse,
             body=body,
         )
@@ -143,7 +144,7 @@ class AsyncTasks(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/tasks/{task_id}/batch",
+            f"/api/v1/tasks/{quote(task_id)}/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
         )
