@@ -12,6 +12,7 @@ from triggerdev import AsyncClient, Client
 from triggerdev._exceptions import (
     APIConnectionError,
     APIStatusError,
+    APITimeoutError,
     InternalServerError,
     RateLimitError,
     ServiceUnavailableError,
@@ -21,6 +22,7 @@ from triggerdev._retry import (
     MAX_RETRY_AFTER,
     MAX_RETRY_DELAY,
     calculate_retry_delay,
+    is_retryable_method,
     should_retry_status,
 )
 
@@ -33,6 +35,33 @@ _SUCCESS_RUN_JSON: dict[str, object] = {
     "createdAt": "2026-01-01T00:00:00Z",
     "updatedAt": "2026-01-01T00:00:00Z",
 }
+
+
+class TestIsRetryableMethod:
+    def test_get_is_retryable(self) -> None:
+        assert is_retryable_method("GET") is True
+
+    def test_put_is_retryable(self) -> None:
+        assert is_retryable_method("PUT") is True
+
+    def test_delete_is_retryable(self) -> None:
+        assert is_retryable_method("DELETE") is True
+
+    def test_head_is_retryable(self) -> None:
+        assert is_retryable_method("HEAD") is True
+
+    def test_options_is_retryable(self) -> None:
+        assert is_retryable_method("OPTIONS") is True
+
+    def test_post_not_retryable(self) -> None:
+        assert is_retryable_method("POST") is False
+
+    def test_patch_not_retryable(self) -> None:
+        assert is_retryable_method("PATCH") is False
+
+    def test_case_insensitive(self) -> None:
+        assert is_retryable_method("get") is True
+        assert is_retryable_method("post") is False
 
 
 class TestShouldRetryStatus:
@@ -349,6 +378,95 @@ class TestSyncRetry:
         mock_time_obj.sleep.assert_not_called()
 
 
+_CANCEL_RUN_JSON: dict[str, object] = {"id": "run_1"}
+
+_UPDATE_METADATA_JSON: dict[str, object] = {"metadata": {"key": "value"}}
+
+
+class TestSyncMethodAwareRetry:
+    @respx.mock
+    @patch("triggerdev._base_client.time")
+    def test_post_not_retried_on_500(self, mock_time: object) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            return_value=httpx2.Response(500, json={"error": "internal"})
+        )
+        with Client(api_key="sk_test") as client, pytest.raises(InternalServerError):
+            client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    @patch("triggerdev._base_client.time")
+    def test_put_retried_on_500(self, mock_time: object) -> None:
+        route = respx.put(url__startswith="https://api.trigger.dev/api/v1/runs/run_1/metadata").mock(
+            side_effect=[
+                httpx2.Response(500, json={"error": "internal"}),
+                httpx2.Response(200, json=_UPDATE_METADATA_JSON),
+            ]
+        )
+        with Client(api_key="sk_test") as client:
+            client.runs.update_metadata("run_1", metadata={"key": "value"})
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.time")
+    def test_get_retried_on_500(self, mock_time: object) -> None:
+        route = respx.get("https://api.trigger.dev/api/v3/runs/run_1").mock(
+            side_effect=[
+                httpx2.Response(500, json={"error": "internal"}),
+                httpx2.Response(200, json=_SUCCESS_RUN_JSON),
+            ]
+        )
+        with Client(api_key="sk_test") as client:
+            result = client.runs.retrieve("run_1")
+        assert result.id == "run_1"
+        assert route.call_count == 2
+
+    @respx.mock
+    def test_post_not_retried_on_timeout(self) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            side_effect=httpx2.ReadTimeout("timed out")
+        )
+        with Client(api_key="sk_test") as client, pytest.raises(APITimeoutError):
+            client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    def test_post_not_retried_on_connection_error(self) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            side_effect=httpx2.ConnectError("refused")
+        )
+        with Client(api_key="sk_test") as client, pytest.raises(APIConnectionError):
+            client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    @patch("triggerdev._base_client.time")
+    def test_delete_retried_on_429(self, mock_time: object) -> None:
+        route = respx.delete(url__startswith="https://api.trigger.dev/api/v1/schedules/").mock(
+            side_effect=[
+                httpx2.Response(429, json={"error": "rate limited"}),
+                httpx2.Response(200),
+            ]
+        )
+        with Client(api_key="sk_test") as client:
+            client.schedules.delete("sched_1")
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.time")
+    def test_get_retried_on_timeout(self, mock_time: object) -> None:
+        route = respx.get("https://api.trigger.dev/api/v3/runs/run_1").mock(
+            side_effect=[
+                httpx2.ReadTimeout("timed out"),
+                httpx2.Response(200, json=_SUCCESS_RUN_JSON),
+            ]
+        )
+        with Client(api_key="sk_test") as client:
+            result = client.runs.retrieve("run_1")
+        assert result.id == "run_1"
+        assert route.call_count == 2
+
+
 class TestAsyncRetry:
     @respx.mock
     @patch("triggerdev._base_client.asyncio")
@@ -471,3 +589,110 @@ class TestAsyncRetry:
             with pytest.raises(InternalServerError):
                 await client.runs.retrieve("run_1")
         assert route.call_count == 1
+
+
+class TestAsyncMethodAwareRetry:
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_post_not_retried_on_500(self, mock_asyncio: object) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            return_value=httpx2.Response(500, json={"error": "internal"})
+        )
+        async with AsyncClient(api_key="sk_test") as client:
+            with pytest.raises(InternalServerError):
+                await client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_put_retried_on_500(self, mock_asyncio: object) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        mock_aio = MagicMock()
+        mock_aio.sleep = AsyncMock()
+        with patch("triggerdev._base_client.asyncio", mock_aio):
+            route = respx.put(url__startswith="https://api.trigger.dev/api/v1/runs/run_1/metadata").mock(
+                side_effect=[
+                    httpx2.Response(500, json={"error": "internal"}),
+                    httpx2.Response(200, json=_UPDATE_METADATA_JSON),
+                ]
+            )
+            async with AsyncClient(api_key="sk_test") as client:
+                await client.runs.update_metadata("run_1", metadata={"key": "value"})
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_get_retried_on_500(self, mock_asyncio: object) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        mock_aio = MagicMock()
+        mock_aio.sleep = AsyncMock()
+        with patch("triggerdev._base_client.asyncio", mock_aio):
+            route = respx.get("https://api.trigger.dev/api/v3/runs/run_1").mock(
+                side_effect=[
+                    httpx2.Response(500, json={"error": "internal"}),
+                    httpx2.Response(200, json=_SUCCESS_RUN_JSON),
+                ]
+            )
+            async with AsyncClient(api_key="sk_test") as client:
+                result = await client.runs.retrieve("run_1")
+        assert result.id == "run_1"
+        assert route.call_count == 2
+
+    @respx.mock
+    async def test_post_not_retried_on_timeout(self) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            side_effect=httpx2.ReadTimeout("timed out")
+        )
+        async with AsyncClient(api_key="sk_test") as client:
+            with pytest.raises(APITimeoutError):
+                await client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    async def test_post_not_retried_on_connection_error(self) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            side_effect=httpx2.ConnectError("refused")
+        )
+        async with AsyncClient(api_key="sk_test") as client:
+            with pytest.raises(APIConnectionError):
+                await client.runs.cancel("run_1")
+        assert route.call_count == 1
+
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_delete_retried_on_429(self, mock_asyncio: object) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        mock_aio = MagicMock()
+        mock_aio.sleep = AsyncMock()
+        with patch("triggerdev._base_client.asyncio", mock_aio):
+            route = respx.delete(url__startswith="https://api.trigger.dev/api/v1/schedules/").mock(
+                side_effect=[
+                    httpx2.Response(429, json={"error": "rate limited"}),
+                    httpx2.Response(200),
+                ]
+            )
+            async with AsyncClient(api_key="sk_test") as client:
+                await client.schedules.delete("sched_1")
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_get_retried_on_timeout(self, mock_asyncio: object) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        mock_aio = MagicMock()
+        mock_aio.sleep = AsyncMock()
+        with patch("triggerdev._base_client.asyncio", mock_aio):
+            route = respx.get("https://api.trigger.dev/api/v3/runs/run_1").mock(
+                side_effect=[
+                    httpx2.ReadTimeout("timed out"),
+                    httpx2.Response(200, json=_SUCCESS_RUN_JSON),
+                ]
+            )
+            async with AsyncClient(api_key="sk_test") as client:
+                result = await client.runs.retrieve("run_1")
+        assert result.id == "run_1"
+        assert route.call_count == 2

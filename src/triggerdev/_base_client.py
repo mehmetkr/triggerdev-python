@@ -28,7 +28,12 @@ from triggerdev._exceptions import (
     TriggerDevError,
     UnprocessableEntityError,
 )
-from triggerdev._retry import DEFAULT_MAX_RETRIES, calculate_retry_delay, should_retry_status
+from triggerdev._retry import (
+    DEFAULT_MAX_RETRIES,
+    calculate_retry_delay,
+    is_retryable_method,
+    should_retry_status,
+)
 
 logger = logging.getLogger("triggerdev")
 
@@ -165,7 +170,7 @@ class BaseClient:
                     headers=headers,
                 )
             except httpx2.TimeoutException as exc:
-                if attempt >= retries:
+                if attempt >= retries or not is_retryable_method(method):
                     raise APITimeoutError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
                 delay = calculate_retry_delay(attempt)
@@ -173,7 +178,7 @@ class BaseClient:
                     time.sleep(delay)
                 continue
             except httpx2.TransportError as exc:
-                if attempt >= retries:
+                if attempt >= retries or not is_retryable_method(method):
                     raise APIConnectionError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
                 delay = calculate_retry_delay(attempt)
@@ -181,7 +186,12 @@ class BaseClient:
                     time.sleep(delay)
                 continue
 
-            if not response.is_success and should_retry_status(response.status_code) and attempt < retries:
+            if (
+                not response.is_success
+                and should_retry_status(response.status_code)
+                and is_retryable_method(method)
+                and attempt < retries
+            ):
                 retry_after = self._make_status_error(response).retry_after
                 delay = calculate_retry_delay(attempt, retry_after=retry_after)
                 if delay is None:
@@ -377,7 +387,7 @@ class AsyncBaseClient:
                     headers=headers,
                 )
             except httpx2.TimeoutException as exc:
-                if attempt >= retries:
+                if attempt >= retries or not is_retryable_method(method):
                     raise APITimeoutError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after timeout on %s %s", attempt + 1, retries, method, path)
                 delay = calculate_retry_delay(attempt)
@@ -385,7 +395,7 @@ class AsyncBaseClient:
                     await asyncio.sleep(delay)
                 continue
             except httpx2.TransportError as exc:
-                if attempt >= retries:
+                if attempt >= retries or not is_retryable_method(method):
                     raise APIConnectionError(request=httpx2.Request(method, url)) from exc
                 logger.debug("Retry %d/%d after connection error on %s %s", attempt + 1, retries, method, path)
                 delay = calculate_retry_delay(attempt)
@@ -393,7 +403,12 @@ class AsyncBaseClient:
                     await asyncio.sleep(delay)
                 continue
 
-            if not response.is_success and should_retry_status(response.status_code) and attempt < retries:
+            if (
+                not response.is_success
+                and should_retry_status(response.status_code)
+                and is_retryable_method(method)
+                and attempt < retries
+            ):
                 retry_after = self._make_status_error(response).retry_after
                 delay = calculate_retry_delay(attempt, retry_after=retry_after)
                 if delay is None:
