@@ -12,6 +12,13 @@ MAX_RETRY_AFTER = 60.0
 
 _RETRYABLE_STATUS_CODES = {408, 429}
 
+_IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE", "HEAD", "OPTIONS"})
+
+
+def is_retryable_method(method: str) -> bool:
+    """Return True if the HTTP method is safe to retry."""
+    return method.upper() in _IDEMPOTENT_METHODS
+
 
 def should_retry_status(status_code: int) -> bool:
     """Return True if the HTTP status code is retryable."""
