@@ -5,10 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - `AsyncClient` with identical API surface to sync `Client` (22 async methods across 3 resource namespaces)
 - Retry with exponential backoff for transient errors (408, 429, 5xx) with `retry-after`/`retry-after-ms` header support, configurable `max_retries` (default 2)
+- Method-aware retry policy: POST and PATCH are never retried (RFC 9110 Section 9.2.2 idempotency), preventing duplicate resource creation on transient failures
 - SSE streaming client for session channels (`ChannelClient`, `AsyncChannelClient`) with W3C-compliant inline parser, `Last-Event-ID` reconnection, and typed `Stream[T]`/`AsyncStream[T]` wrappers
 - 3 streaming exception classes: `StreamingError`, `SessionClosedError`, `SessionExpiredError`
 - Tier 2 Pydantic v2 models across 6 domains: sessions (8 types), batches (6 types), waitpoints (8 types), webhooks (26 types), bulk actions (14 types), errors (7 types), plus 2 shared types
@@ -18,9 +21,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - **Webhooks** resource client: list/retrieve/enable/disable endpoints, rotate/set secrets, create/cancel waiters, list/retrieve/replay deliveries
 - **Bulk Actions** resource client: list, create (discriminated union body), retrieve, abort
 - **Errors** resource client: list, retrieve, resolve, ignore, unresolve
+- Percent-encoding of all URL path parameters per RFC 3986 (80 call sites across 9 resource files)
+- Typed pagination iterators: `SyncCursorPage`/`AsyncCursorPage`, `SyncOffsetPage`/`AsyncOffsetPage` with `auto_paging_iter` and `iter_pages` for all 8 list endpoints
+- Google-style docstrings on all 146 public methods
+- API reference documentation site (mkdocs-material + mkdocstrings, 24 pages, GitHub Pages deployment)
+- GitHub Actions SHA-pinned for supply chain security
 - `auth_required` parameter on `_request` for unauthenticated endpoint support (waitpoint callbacks)
 - `scripts/ci-local.sh` for local CI parity with drift detection
+- ADR-002: Sync/async strategy
 - ADR-004: Streaming/SSE client design
+- Property-based tests (hypothesis) for serialization/deserialization roundtrips
+- Integration tests against free tier sandbox (9 tests across 5 resources)
 
 ## [0.1.0] - 2026-11-30
 
@@ -40,5 +51,6 @@ Initial release of the Trigger.dev Python SDK.
 - 101 unit tests across client, exceptions, and all resource endpoints
 - `py.typed` marker for PEP 561 compliance
 
-[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mehmetkr/triggerdev-python/releases/tag/v0.1.0
