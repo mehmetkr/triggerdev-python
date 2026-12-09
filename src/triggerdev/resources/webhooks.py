@@ -7,6 +7,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.webhooks import (
     CancelWebhookWaiterResponse,
     CreateWebhookWaiterRequest,
@@ -96,7 +97,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -111,7 +112,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/enable",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/enable",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -126,7 +127,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/disable",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/disable",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -150,7 +151,7 @@ class Webhooks(SyncAPIResource):
             body["previousSecretTtlSeconds"] = previous_secret_ttl_seconds
         return self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/rotate-secret",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/rotate-secret",
             cast_to=RotateWebhookEndpointSecretResponse,
             body=body or None,
         )
@@ -177,7 +178,7 @@ class Webhooks(SyncAPIResource):
             body["previousSecretTtlSeconds"] = previous_secret_ttl_seconds
         return self._request(
             "PUT",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/secret",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/secret",
             cast_to=SetWebhookEndpointSecretResponse,
             body=body,
         )
@@ -199,7 +200,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/waiters",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
         )
@@ -215,7 +216,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/webhooks/waiters/{waiter_id}/cancel",
+            f"/api/v1/webhooks/waiters/{quote(waiter_id)}/cancel",
             cast_to=CancelWebhookWaiterResponse,
         )
 
@@ -288,7 +289,7 @@ class Webhooks(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/webhooks/deliveries/{delivery_id}",
+            f"/api/v1/webhooks/deliveries/{quote(delivery_id)}",
             cast_to=WebhookDeliveryObject,
         )
 
@@ -312,7 +313,7 @@ class Webhooks(SyncAPIResource):
             params["targetId"] = target_id
         return self._request(
             "POST",
-            f"/api/v1/webhooks/deliveries/{delivery_id}/replay",
+            f"/api/v1/webhooks/deliveries/{quote(delivery_id)}/replay",
             cast_to=ReplayWebhookDeliveryResponse,
             params=params or None,
         )
@@ -355,7 +356,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -370,7 +371,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/enable",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/enable",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -385,7 +386,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/disable",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/disable",
             cast_to=WebhookEndpointDetailObject,
         )
 
@@ -409,7 +410,7 @@ class AsyncWebhooks(AsyncAPIResource):
             body["previousSecretTtlSeconds"] = previous_secret_ttl_seconds
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/rotate-secret",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/rotate-secret",
             cast_to=RotateWebhookEndpointSecretResponse,
             body=body or None,
         )
@@ -436,7 +437,7 @@ class AsyncWebhooks(AsyncAPIResource):
             body["previousSecretTtlSeconds"] = previous_secret_ttl_seconds
         return await self._request(
             "PUT",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/secret",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/secret",
             cast_to=SetWebhookEndpointSecretResponse,
             body=body,
         )
@@ -458,7 +459,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/endpoints/{endpoint_id}/waiters",
+            f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
         )
@@ -474,7 +475,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/waiters/{waiter_id}/cancel",
+            f"/api/v1/webhooks/waiters/{quote(waiter_id)}/cancel",
             cast_to=CancelWebhookWaiterResponse,
         )
 
@@ -547,7 +548,7 @@ class AsyncWebhooks(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/webhooks/deliveries/{delivery_id}",
+            f"/api/v1/webhooks/deliveries/{quote(delivery_id)}",
             cast_to=WebhookDeliveryObject,
         )
 
@@ -571,7 +572,7 @@ class AsyncWebhooks(AsyncAPIResource):
             params["targetId"] = target_id
         return await self._request(
             "POST",
-            f"/api/v1/webhooks/deliveries/{delivery_id}/replay",
+            f"/api/v1/webhooks/deliveries/{quote(delivery_id)}/replay",
             cast_to=ReplayWebhookDeliveryResponse,
             params=params or None,
         )

@@ -7,6 +7,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.sessions import (
     CloseSessionRequestBody,
     CreatedSessionResponseBody,
@@ -168,7 +169,7 @@ class Sessions(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/sessions/{session_id}",
+            f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
         )
 
@@ -189,7 +190,7 @@ class Sessions(SyncAPIResource):
         """
         return self._request(
             "PATCH",
-            f"/api/v1/sessions/{session_id}",
+            f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True),
         )
@@ -211,7 +212,7 @@ class Sessions(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/sessions/{session_id}/close",
+            f"/api/v1/sessions/{quote(session_id)}/close",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
         )
@@ -322,7 +323,7 @@ class AsyncSessions(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/sessions/{session_id}",
+            f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
         )
 
@@ -343,7 +344,7 @@ class AsyncSessions(AsyncAPIResource):
         """
         return await self._request(
             "PATCH",
-            f"/api/v1/sessions/{session_id}",
+            f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True),
         )
@@ -365,7 +366,7 @@ class AsyncSessions(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/sessions/{session_id}/close",
+            f"/api/v1/sessions/{quote(session_id)}/close",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
         )

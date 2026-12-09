@@ -7,6 +7,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.errors import (
     ErrorListItem,
     ErrorObject,
@@ -140,7 +141,7 @@ class Errors(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/errors/{error_id}",
+            f"/api/v1/errors/{quote(error_id)}",
             cast_to=ErrorObject,
         )
 
@@ -161,7 +162,7 @@ class Errors(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/resolve",
+            f"/api/v1/errors/{quote(error_id)}/resolve",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
         )
@@ -183,7 +184,7 @@ class Errors(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/ignore",
+            f"/api/v1/errors/{quote(error_id)}/ignore",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
         )
@@ -199,7 +200,7 @@ class Errors(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/unresolve",
+            f"/api/v1/errors/{quote(error_id)}/unresolve",
             cast_to=ErrorObject,
         )
 
@@ -285,7 +286,7 @@ class AsyncErrors(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/errors/{error_id}",
+            f"/api/v1/errors/{quote(error_id)}",
             cast_to=ErrorObject,
         )
 
@@ -306,7 +307,7 @@ class AsyncErrors(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/resolve",
+            f"/api/v1/errors/{quote(error_id)}/resolve",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
         )
@@ -328,7 +329,7 @@ class AsyncErrors(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/ignore",
+            f"/api/v1/errors/{quote(error_id)}/ignore",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
         )
@@ -344,6 +345,6 @@ class AsyncErrors(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/errors/{error_id}/unresolve",
+            f"/api/v1/errors/{quote(error_id)}/unresolve",
             cast_to=ErrorObject,
         )

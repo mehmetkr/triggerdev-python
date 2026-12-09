@@ -6,6 +6,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.bulk_actions import (
     AbortBulkActionResponse,
     BulkActionObject,
@@ -90,7 +91,7 @@ class BulkActions(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/bulk-actions/{bulk_action_id}",
+            f"/api/v1/bulk-actions/{quote(bulk_action_id)}",
             cast_to=BulkActionObject,
         )
 
@@ -105,7 +106,7 @@ class BulkActions(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/bulk-actions/{bulk_action_id}/abort",
+            f"/api/v1/bulk-actions/{quote(bulk_action_id)}/abort",
             cast_to=AbortBulkActionResponse,
         )
 
@@ -180,7 +181,7 @@ class AsyncBulkActions(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/bulk-actions/{bulk_action_id}",
+            f"/api/v1/bulk-actions/{quote(bulk_action_id)}",
             cast_to=BulkActionObject,
         )
 
@@ -195,6 +196,6 @@ class AsyncBulkActions(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/bulk-actions/{bulk_action_id}/abort",
+            f"/api/v1/bulk-actions/{quote(bulk_action_id)}/abort",
             cast_to=AbortBulkActionResponse,
         )

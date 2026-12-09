@@ -7,6 +7,7 @@ from typing import Any
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.waitpoints import (
     CompleteWaitpointTokenRequest,
     CompleteWaitpointTokenResponse,
@@ -161,7 +162,7 @@ class Waitpoints(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}/callback/{callback_hash}",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/callback/{quote(callback_hash)}",
             cast_to=CompleteWaitpointTokenResponse,
             body=body,
             auth_required=False,
@@ -184,7 +185,7 @@ class Waitpoints(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}/complete",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
         )
@@ -200,7 +201,7 @@ class Waitpoints(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}",
             cast_to=WaitpointTokenObject,
         )
 
@@ -309,7 +310,7 @@ class AsyncWaitpoints(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}/callback/{callback_hash}",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/callback/{quote(callback_hash)}",
             cast_to=CompleteWaitpointTokenResponse,
             body=body,
             auth_required=False,
@@ -332,7 +333,7 @@ class AsyncWaitpoints(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}/complete",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
         )
@@ -348,6 +349,6 @@ class AsyncWaitpoints(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/waitpoints/tokens/{waitpoint_id}",
+            f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}",
             cast_to=WaitpointTokenObject,
         )

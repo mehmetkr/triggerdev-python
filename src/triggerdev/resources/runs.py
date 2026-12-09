@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from triggerdev._base_client import RAW, AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
+from triggerdev._url import quote
 from triggerdev.types.runs import (
     AddTagsResponse,
     CancelRunResponse,
@@ -176,7 +177,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v3/runs/{run_id}",
+            f"/api/v3/runs/{quote(run_id)}",
             cast_to=RetrieveRunResponse,
         )
 
@@ -191,7 +192,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/result",
+            f"/api/v1/runs/{quote(run_id)}/result",
             cast_to=RunResultResponse,
         )
 
@@ -206,7 +207,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/events",
+            f"/api/v1/runs/{quote(run_id)}/events",
             cast_to=RAW,
         )
 
@@ -221,7 +222,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/trace",
+            f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
         )
 
@@ -249,7 +250,7 @@ class Runs(SyncAPIResource):
             params["page[after]"] = page_after
         return self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/trace",
+            f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
             params=params or None,
         )
@@ -334,7 +335,7 @@ class Runs(SyncAPIResource):
             body["priority"] = priority
         return self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/replay",
+            f"/api/v1/runs/{quote(run_id)}/replay",
             cast_to=ReplayRunResponse,
             body=body or None,
         )
@@ -350,7 +351,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "POST",
-            f"/api/v2/runs/{run_id}/cancel",
+            f"/api/v2/runs/{quote(run_id)}/cancel",
             cast_to=CancelRunResponse,
         )
 
@@ -372,7 +373,7 @@ class Runs(SyncAPIResource):
         delay_val: str = delay.isoformat() if isinstance(delay, datetime) else delay
         return self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/reschedule",
+            f"/api/v1/runs/{quote(run_id)}/reschedule",
             cast_to=RetrieveRunResponse,
             body={"delay": delay_val},
         )
@@ -394,7 +395,7 @@ class Runs(SyncAPIResource):
         """
         return self._request(
             "PUT",
-            f"/api/v1/runs/{run_id}/metadata",
+            f"/api/v1/runs/{quote(run_id)}/metadata",
             cast_to=UpdateMetadataResponse,
             body={"metadata": metadata},
         )
@@ -417,7 +418,7 @@ class Runs(SyncAPIResource):
         tag_list = [tags] if isinstance(tags, str) else tags
         return self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/tags",
+            f"/api/v1/runs/{quote(run_id)}/tags",
             cast_to=AddTagsResponse,
             body={"tags": tag_list},
         )
@@ -520,7 +521,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v3/runs/{run_id}",
+            f"/api/v3/runs/{quote(run_id)}",
             cast_to=RetrieveRunResponse,
         )
 
@@ -535,7 +536,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/result",
+            f"/api/v1/runs/{quote(run_id)}/result",
             cast_to=RunResultResponse,
         )
 
@@ -550,7 +551,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/events",
+            f"/api/v1/runs/{quote(run_id)}/events",
             cast_to=RAW,
         )
 
@@ -565,7 +566,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/trace",
+            f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
         )
 
@@ -593,7 +594,7 @@ class AsyncRuns(AsyncAPIResource):
             params["page[after]"] = page_after
         return await self._request(
             "GET",
-            f"/api/v1/runs/{run_id}/trace",
+            f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
             params=params or None,
         )
@@ -678,7 +679,7 @@ class AsyncRuns(AsyncAPIResource):
             body["priority"] = priority
         return await self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/replay",
+            f"/api/v1/runs/{quote(run_id)}/replay",
             cast_to=ReplayRunResponse,
             body=body or None,
         )
@@ -694,7 +695,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "POST",
-            f"/api/v2/runs/{run_id}/cancel",
+            f"/api/v2/runs/{quote(run_id)}/cancel",
             cast_to=CancelRunResponse,
         )
 
@@ -716,7 +717,7 @@ class AsyncRuns(AsyncAPIResource):
         delay_val: str = delay.isoformat() if isinstance(delay, datetime) else delay
         return await self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/reschedule",
+            f"/api/v1/runs/{quote(run_id)}/reschedule",
             cast_to=RetrieveRunResponse,
             body={"delay": delay_val},
         )
@@ -738,7 +739,7 @@ class AsyncRuns(AsyncAPIResource):
         """
         return await self._request(
             "PUT",
-            f"/api/v1/runs/{run_id}/metadata",
+            f"/api/v1/runs/{quote(run_id)}/metadata",
             cast_to=UpdateMetadataResponse,
             body={"metadata": metadata},
         )
@@ -761,7 +762,7 @@ class AsyncRuns(AsyncAPIResource):
         tag_list = [tags] if isinstance(tags, str) else tags
         return await self._request(
             "POST",
-            f"/api/v1/runs/{run_id}/tags",
+            f"/api/v1/runs/{quote(run_id)}/tags",
             cast_to=AddTagsResponse,
             body={"tags": tag_list},
         )
