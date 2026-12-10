@@ -17,6 +17,16 @@ class TestPublicExports:
 
         assert callable(create_tool_executor)
 
+    def test_openai_adapter_importable(self) -> None:
+        from triggerdev.tools.openai import to_openai_tools
+
+        assert callable(to_openai_tools)
+
+    def test_anthropic_adapter_importable(self) -> None:
+        from triggerdev.tools.anthropic import to_anthropic_tools
+
+        assert callable(to_anthropic_tools)
+
     def test_schema_importable(self) -> None:
         from triggerdev.tools._schema import clean_schema
 

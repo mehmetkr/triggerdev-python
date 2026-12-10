@@ -36,6 +36,9 @@ Issues = "https://github.com/mehmetkr/triggerdev-python/issues"
 Changelog = "https://github.com/mehmetkr/triggerdev-python/blob/main/CHANGELOG.md"
 Documentation = "https://mehmetkr.github.io/triggerdev-python/"
 
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3.0,<0.4"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
