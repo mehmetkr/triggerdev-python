@@ -35,6 +35,11 @@ fi
 echo "✓ Pipeline parity verified"
 echo ""
 
+# ── Sync (match CI's install step) ──────────────────────────────────
+echo "=== sync ==="
+uv sync --frozen --all-extras --all-groups 2>/dev/null || uv sync --all-extras --all-groups
+echo ""
+
 # ── Checks (same order as CI) ───────────────────────────────────────
 echo "=== lint ==="
 uv run ruff check src/ tests/
