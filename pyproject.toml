@@ -37,7 +37,7 @@ Changelog = "https://github.com/mehmetkr/triggerdev-python/blob/main/CHANGELOG.m
 Documentation = "https://mehmetkr.github.io/triggerdev-python/"
 
 [project.optional-dependencies]
-langchain = ["langchain-core>=0.3.0,<0.4"]
+langchain = ["langchain-core>=0.3.0,<1.4"]
 
 [dependency-groups]
 dev = [
