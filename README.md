@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/mehmetkr/triggerdev-python/blob/main/LICENSE)
 
-The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic v2 models generated from the OpenAPI spec, covering 54 operations across 9 resource domains with both sync and async clients.
+The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic v2 models generated from the OpenAPI spec, covering 54 operations across 9 resource domains with both sync and async clients. Includes AI agent tool definitions with adapters for OpenAI, Anthropic, and LangChain.
 
 ## Installation
 
@@ -187,6 +187,41 @@ with Client() as client:
     print(f"Bulk action created: {action.id}")
 ```
 
+### AI agent tools
+
+Expose SDK operations as tool definitions for AI agents. The `tools` module provides a registry of 10 curated tools with adapters for popular frameworks:
+
+```python
+from triggerdev import Client
+from triggerdev.tools import get_tool_definitions, create_tool_executor
+
+# Inspect available tools
+for tool in get_tool_definitions():
+    print(f"{tool.name}: {tool.description}")
+
+# Bind tools to a live client
+with Client() as client:
+    executor = create_tool_executor(client)
+    result = executor("list_runs", {"status": ["EXECUTING"], "limit": 5})
+    print(result)
+```
+
+Framework adapters convert tool definitions to native formats:
+
+```python
+# OpenAI function calling
+from triggerdev.tools.openai import to_openai_tools
+tools = to_openai_tools()
+
+# Anthropic tool use
+from triggerdev.tools.anthropic import to_anthropic_tools
+tools = to_anthropic_tools()
+
+# LangChain (requires `pip install triggerdev[langchain]`)
+from triggerdev.tools.langchain import to_langchain_tools
+tools = to_langchain_tools(client)
+```
+
 ### Error handling
 
 Every API error maps to a typed exception with automatic retries on transient failures:
@@ -232,6 +267,7 @@ client = Client(max_retries=5)  # default is 2
 - Python 3.11+
 - [httpx2](https://github.com/pydantic/httpx2) (installed automatically)
 - [pydantic](https://docs.pydantic.dev/) v2 (installed automatically)
+- [langchain-core](https://python.langchain.com/) (optional, for LangChain adapter: `pip install triggerdev[langchain]`)
 
 ## Contributing
 

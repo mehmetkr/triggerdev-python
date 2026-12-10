@@ -69,6 +69,7 @@ nav:
         - Webhooks: reference/resources/webhooks.md
         - Bulk Actions: reference/resources/bulk_actions.md
         - Errors: reference/resources/errors.md
+    - AI Agent Tools: reference/tools.md
     - Pagination: reference/pagination.md
     - Streaming: reference/streaming.md
     - Exceptions: reference/exceptions.md
