@@ -1,6 +1,6 @@
 """LangChain adapter.
 
-Requires ``langchain-core>=0.3.0,<0.4`` as an optional dependency.
+Requires ``langchain-core>=1.3.0,<2.0`` as an optional dependency.
 Imports are lazy to avoid hard dependency at import time.
 """
 

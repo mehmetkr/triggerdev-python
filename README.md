@@ -201,25 +201,31 @@ for tool in get_tool_definitions():
 
 # Bind tools to a live client
 with Client() as client:
-    executor = create_tool_executor(client)
-    result = executor("list_runs", {"status": ["EXECUTING"], "limit": 5})
+    executors = create_tool_executor(client)
+    result = executors["list_runs"]({"status": ["EXECUTING"], "page_size": 5})
     print(result)
 ```
 
 Framework adapters convert tool definitions to native formats:
 
 ```python
+from triggerdev.tools import get_tool_definitions, create_tool_executor
+
+definitions = get_tool_definitions()
+
 # OpenAI function calling
 from triggerdev.tools.openai import to_openai_tools
-tools = to_openai_tools()
+tools = to_openai_tools(definitions)
 
 # Anthropic tool use
 from triggerdev.tools.anthropic import to_anthropic_tools
-tools = to_anthropic_tools()
+tools = to_anthropic_tools(definitions)
 
 # LangChain (requires `pip install triggerdev[langchain]`)
 from triggerdev.tools.langchain import to_langchain_tools
-tools = to_langchain_tools(client)
+with Client() as client:
+    executors = create_tool_executor(client)
+    tools = to_langchain_tools(definitions, executors)
 ```
 
 ### Error handling
