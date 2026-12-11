@@ -5,6 +5,16 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- AI agent tool definitions module (`triggerdev.tools`) with 10 curated tools covering task management, run inspection, scheduling, and error handling
+- `ToolDefinition` dataclass and `get_tool_definitions()` registry for framework-agnostic tool metadata
+- `create_tool_executor(client)` factory that binds tool definitions to a live SDK client
+- OpenAI, Anthropic, and LangChain adapter functions (`to_openai_tools`, `to_anthropic_tools`, `to_langchain_tools`)
+- `langchain-core` optional dependency extra (`pip install triggerdev[langchain]`)
+- ADR-005: AI agent tool integration design
+- `uv sync` step in `ci-local.sh` to match CI environment before running checks
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
