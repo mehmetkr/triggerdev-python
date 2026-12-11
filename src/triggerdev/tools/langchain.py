@@ -33,7 +33,7 @@ def to_langchain_tools(
 
             return _fn
 
-        tool: Any = StructuredTool.from_function(  # pyright: ignore[reportUnknownMemberType]
+        tool: Any = StructuredTool.from_function(
             func=_make_fn(),
             name=defn.name,
             description=defn.description,
