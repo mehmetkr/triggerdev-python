@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 
 - AI agent tool definitions module (`triggerdev.tools`) with 10 curated tools covering task management, run inspection, scheduling, and error handling
@@ -12,8 +14,16 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - `create_tool_executor(client)` factory that binds tool definitions to a live SDK client
 - OpenAI, Anthropic, and LangChain adapter functions (`to_openai_tools`, `to_anthropic_tools`, `to_langchain_tools`)
 - `langchain-core` optional dependency extra (`pip install triggerdev[langchain]`)
+- API reference documentation page for the tools module
 - ADR-005: AI agent tool integration design
-- `uv sync` step in `ci-local.sh` to match CI environment before running checks
+
+### Changed
+
+- `langchain-core` optional dependency bound tightened to `>=1.3.0,<2.0`
+- `httpx2` bumped to 2.18.1
+- `httpcore2` bumped to 2.18.1
+- `uv sync` step added to `ci-local.sh` to match CI environment before running checks
+- GitHub Actions `upload-pages-artifact` bumped to v5, `deploy-pages` bumped to v5
 
 ## [0.2.0] - 2026-12-09
 
@@ -61,6 +71,7 @@ Initial release of the Trigger.dev Python SDK.
 - 101 unit tests across client, exceptions, and all resource endpoints
 - `py.typed` marker for PEP 561 compliance
 
-[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mehmetkr/triggerdev-python/releases/tag/v0.1.0
