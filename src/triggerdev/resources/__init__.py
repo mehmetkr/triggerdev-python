@@ -3,6 +3,7 @@
 from triggerdev.resources.batches import AsyncBatches, Batches
 from triggerdev.resources.bulk_actions import AsyncBulkActions, BulkActions
 from triggerdev.resources.errors import AsyncErrors, Errors
+from triggerdev.resources.queues import AsyncQueues, Queues
 from triggerdev.resources.runs import AsyncRuns, Runs
 from triggerdev.resources.schedules import AsyncSchedules, Schedules
 from triggerdev.resources.sessions import AsyncSessions, Sessions
@@ -14,6 +15,7 @@ __all__ = [
     "AsyncBatches",
     "AsyncBulkActions",
     "AsyncErrors",
+    "AsyncQueues",
     "AsyncRuns",
     "AsyncSchedules",
     "AsyncSessions",
@@ -23,6 +25,7 @@ __all__ = [
     "Batches",
     "BulkActions",
     "Errors",
+    "Queues",
     "Runs",
     "Schedules",
     "Sessions",
