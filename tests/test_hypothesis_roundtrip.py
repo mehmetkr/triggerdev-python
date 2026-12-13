@@ -153,6 +153,19 @@ def _build_model(model_cls: type[BaseModel]) -> st.SearchStrategy[Any]:
     for name, field_info in model_cls.model_fields.items():
         field_metadata = list(field_info.metadata) if field_info.metadata else []
         kwargs[name] = _strategy_for_type(field_info.annotation, metadata=field_metadata)
+
+    has_model_validators = bool(model_cls.__pydantic_decorators__.model_validators)
+    if has_model_validators:
+        from pydantic import ValidationError
+
+        def _safe_construct(kw: dict[str, Any]) -> Any:
+            try:
+                return model_cls(**kw)
+            except ValidationError:
+                return None
+
+        return st.fixed_dictionaries(kwargs).map(_safe_construct).filter(lambda x: x is not None)
+
     return st.fixed_dictionaries(kwargs).map(lambda kw: model_cls(**kw))
 
 
@@ -165,6 +178,7 @@ def _collect_models() -> list[type[_ApiModel]]:
     """Import all type modules and collect _ApiModel subclasses."""
     import triggerdev.types.batches
     import triggerdev.types.bulk_actions
+    import triggerdev.types.concurrency_limits
     import triggerdev.types.errors
     import triggerdev.types.queues
     import triggerdev.types.runs
@@ -178,6 +192,7 @@ def _collect_models() -> list[type[_ApiModel]]:
     modules = [
         triggerdev.types.batches,
         triggerdev.types.bulk_actions,
+        triggerdev.types.concurrency_limits,
         triggerdev.types.errors,
         triggerdev.types.queues,
         triggerdev.types.runs,
