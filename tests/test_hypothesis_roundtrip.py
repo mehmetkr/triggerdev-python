@@ -166,6 +166,7 @@ def _collect_models() -> list[type[_ApiModel]]:
     import triggerdev.types.batches
     import triggerdev.types.bulk_actions
     import triggerdev.types.errors
+    import triggerdev.types.queues
     import triggerdev.types.runs
     import triggerdev.types.schedules
     import triggerdev.types.sessions
@@ -178,6 +179,7 @@ def _collect_models() -> list[type[_ApiModel]]:
         triggerdev.types.batches,
         triggerdev.types.bulk_actions,
         triggerdev.types.errors,
+        triggerdev.types.queues,
         triggerdev.types.runs,
         triggerdev.types.schedules,
         triggerdev.types.sessions,
