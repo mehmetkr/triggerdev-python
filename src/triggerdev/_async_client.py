@@ -9,6 +9,7 @@ from triggerdev._base_client import AsyncBaseClient
 from triggerdev.resources.batches import AsyncBatches
 from triggerdev.resources.bulk_actions import AsyncBulkActions
 from triggerdev.resources.errors import AsyncErrors
+from triggerdev.resources.queues import AsyncQueues
 from triggerdev.resources.runs import AsyncRuns
 from triggerdev.resources.schedules import AsyncSchedules
 from triggerdev.resources.sessions import AsyncSessions
@@ -56,6 +57,11 @@ class AsyncClient(AsyncBaseClient):
     def errors(self) -> AsyncErrors:
         """Access the errors resource."""
         return AsyncErrors(self)
+
+    @cached_property
+    def queues(self) -> AsyncQueues:
+        """Access the queues resource."""
+        return AsyncQueues(self)
 
     @cached_property
     def tasks(self) -> AsyncTasks:

@@ -9,6 +9,7 @@ from triggerdev._base_client import BaseClient
 from triggerdev.resources.batches import Batches
 from triggerdev.resources.bulk_actions import BulkActions
 from triggerdev.resources.errors import Errors
+from triggerdev.resources.queues import Queues
 from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
 from triggerdev.resources.sessions import Sessions
@@ -56,6 +57,11 @@ class Client(BaseClient):
     def errors(self) -> Errors:
         """Access the errors resource."""
         return Errors(self)
+
+    @cached_property
+    def queues(self) -> Queues:
+        """Access the queues resource."""
+        return Queues(self)
 
     @cached_property
     def tasks(self) -> Tasks:
