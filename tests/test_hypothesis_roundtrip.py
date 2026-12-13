@@ -182,6 +182,7 @@ def _collect_models() -> list[type[_ApiModel]]:
     import triggerdev.types.deployments
     import triggerdev.types.envvars
     import triggerdev.types.errors
+    import triggerdev.types.query
     import triggerdev.types.queues
     import triggerdev.types.runs
     import triggerdev.types.schedules
@@ -198,6 +199,7 @@ def _collect_models() -> list[type[_ApiModel]]:
         triggerdev.types.deployments,
         triggerdev.types.envvars,
         triggerdev.types.errors,
+        triggerdev.types.query,
         triggerdev.types.queues,
         triggerdev.types.runs,
         triggerdev.types.schedules,
