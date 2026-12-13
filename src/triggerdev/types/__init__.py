@@ -48,6 +48,13 @@ from triggerdev.types.deployments import (
     ListDeploymentsResult,
     PromoteDeploymentResult,
 )
+from triggerdev.types.envvars import (
+    EnvVar,
+    EnvVarValue,
+    InvalidEnvVarsRequestResponse,
+    SucceedResponse,
+    UploadEnvVarsRequestBody,
+)
 from triggerdev.types.errors import (
     ErrorListItem,
     ErrorObject,
@@ -227,6 +234,8 @@ __all__ = [
     "DeploymentWorker",
     "DeploymentWorkerTask",
     "DeploymentsPagination",
+    "EnvVar",
+    "EnvVarValue",
     "ErrorDetail",
     "ErrorListItem",
     "ErrorObject",
@@ -236,6 +245,7 @@ __all__ = [
     "ErrorsPagination",
     "GetTimezonesResult",
     "IgnoreErrorBody",
+    "InvalidEnvVarsRequestResponse",
     "LatestDeploymentObject",
     "ListBulkActionsResult",
     "ListConcurrencyLimitsResult",
@@ -295,6 +305,7 @@ __all__ = [
     "SessionTriggerConfig",
     "SessionsPagination",
     "SetWebhookEndpointSecretResponse",
+    "SucceedResponse",
     "TriggerFunction",
     "TriggerTaskOptions",
     "TriggerTaskRequestBody",
@@ -302,6 +313,7 @@ __all__ = [
     "UpdateMetadataResponse",
     "UpdateScheduleOptions",
     "UpdateSessionRequestBody",
+    "UploadEnvVarsRequestBody",
     "WaitpointTokenObject",
     "WaitpointTokenStatus",
     "WaitpointsPagination",
