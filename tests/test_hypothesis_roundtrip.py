@@ -180,6 +180,7 @@ def _collect_models() -> list[type[_ApiModel]]:
     import triggerdev.types.bulk_actions
     import triggerdev.types.concurrency_limits
     import triggerdev.types.deployments
+    import triggerdev.types.envvars
     import triggerdev.types.errors
     import triggerdev.types.queues
     import triggerdev.types.runs
@@ -195,6 +196,7 @@ def _collect_models() -> list[type[_ApiModel]]:
         triggerdev.types.bulk_actions,
         triggerdev.types.concurrency_limits,
         triggerdev.types.deployments,
+        triggerdev.types.envvars,
         triggerdev.types.errors,
         triggerdev.types.queues,
         triggerdev.types.runs,
