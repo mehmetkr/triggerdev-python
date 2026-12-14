@@ -10,6 +10,7 @@ from triggerdev.resources.batches import Batches
 from triggerdev.resources.bulk_actions import BulkActions
 from triggerdev.resources.concurrency_limits import ConcurrencyLimits
 from triggerdev.resources.deployments import Deployments
+from triggerdev.resources.envvars import Envvars
 from triggerdev.resources.errors import Errors
 from triggerdev.resources.queues import Queues
 from triggerdev.resources.runs import Runs
@@ -64,6 +65,11 @@ class Client(BaseClient):
     def deployments(self) -> Deployments:
         """Access the deployments resource."""
         return Deployments(self)
+
+    @cached_property
+    def envvars(self) -> Envvars:
+        """Access the environment variables resource."""
+        return Envvars(self)
 
     @cached_property
     def errors(self) -> Errors:
