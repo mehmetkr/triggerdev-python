@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from triggerdev._base_client import BaseClient
 from triggerdev.resources.batches import Batches
 from triggerdev.resources.bulk_actions import BulkActions
+from triggerdev.resources.concurrency_limits import ConcurrencyLimits
 from triggerdev.resources.errors import Errors
 from triggerdev.resources.queues import Queues
 from triggerdev.resources.runs import Runs
@@ -52,6 +53,11 @@ class Client(BaseClient):
     def bulk_actions(self) -> BulkActions:
         """Access the bulk actions resource."""
         return BulkActions(self)
+
+    @cached_property
+    def concurrency_limits(self) -> ConcurrencyLimits:
+        """Access the concurrency limits resource."""
+        return ConcurrencyLimits(self)
 
     @cached_property
     def errors(self) -> Errors:
