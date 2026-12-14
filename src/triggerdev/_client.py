@@ -12,6 +12,7 @@ from triggerdev.resources.concurrency_limits import ConcurrencyLimits
 from triggerdev.resources.deployments import Deployments
 from triggerdev.resources.envvars import Envvars
 from triggerdev.resources.errors import Errors
+from triggerdev.resources.query import Query
 from triggerdev.resources.queues import Queues
 from triggerdev.resources.runs import Runs
 from triggerdev.resources.schedules import Schedules
@@ -75,6 +76,11 @@ class Client(BaseClient):
     def errors(self) -> Errors:
         """Access the errors resource."""
         return Errors(self)
+
+    @cached_property
+    def query(self) -> Query:
+        """Access the query resource."""
+        return Query(self)
 
     @cached_property
     def queues(self) -> Queues:
