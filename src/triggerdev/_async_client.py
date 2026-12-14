@@ -9,6 +9,7 @@ from triggerdev._base_client import AsyncBaseClient
 from triggerdev.resources.batches import AsyncBatches
 from triggerdev.resources.bulk_actions import AsyncBulkActions
 from triggerdev.resources.concurrency_limits import AsyncConcurrencyLimits
+from triggerdev.resources.deployments import AsyncDeployments
 from triggerdev.resources.errors import AsyncErrors
 from triggerdev.resources.queues import AsyncQueues
 from triggerdev.resources.runs import AsyncRuns
@@ -58,6 +59,11 @@ class AsyncClient(AsyncBaseClient):
     def concurrency_limits(self) -> AsyncConcurrencyLimits:
         """Access the concurrency limits resource."""
         return AsyncConcurrencyLimits(self)
+
+    @cached_property
+    def deployments(self) -> AsyncDeployments:
+        """Access the deployments resource."""
+        return AsyncDeployments(self)
 
     @cached_property
     def errors(self) -> AsyncErrors:
