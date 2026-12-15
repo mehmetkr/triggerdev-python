@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncOffsetPage, SyncOffsetPage
@@ -18,12 +21,14 @@ class Queues(SyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncOffsetPage[QueueObject]:
         """List all queues with optional pagination.
 
         Args:
             page: Page number (1-based).
             per_page: Number of queues per page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of queue objects.
@@ -38,6 +43,7 @@ class Queues(SyncAPIResource):
             "/api/v1/queues",
             cast_to=ListQueuesResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncOffsetPage[QueueObject].from_response(
@@ -53,12 +59,14 @@ class Queues(SyncAPIResource):
         queue_param: str,
         *,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Retrieve a queue by ID, task name, or custom name.
 
         Args:
             queue_param: The queue ID, task ID, or custom queue name.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The queue object.
@@ -71,6 +79,7 @@ class Queues(SyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}",
             cast_to=QueueObject,
             params=params or None,
+            timeout=timeout,
         )
 
     def pause(
@@ -79,6 +88,7 @@ class Queues(SyncAPIResource):
         *,
         action: Literal["pause", "resume"],
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Pause or resume a queue.
 
@@ -86,6 +96,7 @@ class Queues(SyncAPIResource):
             queue_param: The queue ID, task ID, or custom queue name.
             action: Whether to pause or resume the queue.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -98,6 +109,7 @@ class Queues(SyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/pause",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )
 
     def override_concurrency(
@@ -106,6 +118,7 @@ class Queues(SyncAPIResource):
         *,
         concurrency_limit: int,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Override the concurrency limit of a queue.
 
@@ -113,6 +126,7 @@ class Queues(SyncAPIResource):
             queue_param: The queue ID, task ID, or custom queue name.
             concurrency_limit: The new concurrency limit (0-100000).
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -125,6 +139,7 @@ class Queues(SyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/concurrency/override",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )
 
     def reset_concurrency(
@@ -132,12 +147,14 @@ class Queues(SyncAPIResource):
         queue_param: str,
         *,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Reset the concurrency limit of a queue to its base value.
 
         Args:
             queue_param: The queue ID, task ID, or custom queue name.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -150,6 +167,7 @@ class Queues(SyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/concurrency/reset",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )
 
 
@@ -161,12 +179,14 @@ class AsyncQueues(AsyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncOffsetPage[QueueObject]:
         """List all queues with optional pagination.
 
         Args:
             page: Page number (1-based).
             per_page: Number of queues per page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of queue objects.
@@ -181,6 +201,7 @@ class AsyncQueues(AsyncAPIResource):
             "/api/v1/queues",
             cast_to=ListQueuesResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncOffsetPage[QueueObject].from_response(
@@ -196,12 +217,14 @@ class AsyncQueues(AsyncAPIResource):
         queue_param: str,
         *,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Retrieve a queue by ID, task name, or custom name.
 
         Args:
             queue_param: The queue ID, task ID, or custom queue name.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The queue object.
@@ -214,6 +237,7 @@ class AsyncQueues(AsyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}",
             cast_to=QueueObject,
             params=params or None,
+            timeout=timeout,
         )
 
     async def pause(
@@ -222,6 +246,7 @@ class AsyncQueues(AsyncAPIResource):
         *,
         action: Literal["pause", "resume"],
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Pause or resume a queue.
 
@@ -229,6 +254,7 @@ class AsyncQueues(AsyncAPIResource):
             queue_param: The queue ID, task ID, or custom queue name.
             action: Whether to pause or resume the queue.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -241,6 +267,7 @@ class AsyncQueues(AsyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/pause",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )
 
     async def override_concurrency(
@@ -249,6 +276,7 @@ class AsyncQueues(AsyncAPIResource):
         *,
         concurrency_limit: int,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Override the concurrency limit of a queue.
 
@@ -256,6 +284,7 @@ class AsyncQueues(AsyncAPIResource):
             queue_param: The queue ID, task ID, or custom queue name.
             concurrency_limit: The new concurrency limit (0-100000).
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -268,6 +297,7 @@ class AsyncQueues(AsyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/concurrency/override",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )
 
     async def reset_concurrency(
@@ -275,12 +305,14 @@ class AsyncQueues(AsyncAPIResource):
         queue_param: str,
         *,
         queue_type: Literal["id", "task", "custom"] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> QueueObject:
         """Reset the concurrency limit of a queue to its base value.
 
         Args:
             queue_param: The queue ID, task ID, or custom queue name.
             queue_type: How to interpret queue_param (id, task, or custom).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated queue object.
@@ -293,4 +325,5 @@ class AsyncQueues(AsyncAPIResource):
             f"/api/v1/queues/{quote(queue_param)}/concurrency/reset",
             cast_to=QueueObject,
             body=body,
+            timeout=timeout,
         )

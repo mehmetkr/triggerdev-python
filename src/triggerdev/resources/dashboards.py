@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     import builtins
 
+    import httpx2
+
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._url import quote
 from triggerdev.types.dashboards import (
@@ -20,12 +22,17 @@ from triggerdev.types.dashboards import (
 class Dashboards(SyncAPIResource):
     """Methods for managing dashboards."""
 
-    def list(self) -> ListDashboardsResult:
+    def list(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ListDashboardsResult:
         """List all dashboards."""
         return self._request(
             "GET",
             "/api/v1/query/dashboards",
             cast_to=ListDashboardsResult,
+            timeout=timeout,
         )
 
     def create(
@@ -34,6 +41,7 @@ class Dashboards(SyncAPIResource):
         title: str,
         description: str | None = None,
         widgets: builtins.list[dict[str, Any]] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Create a custom dashboard."""
         body: dict[str, Any] = {"title": title}
@@ -46,14 +54,21 @@ class Dashboards(SyncAPIResource):
             "/api/v1/query/dashboards",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
-    def retrieve(self, dashboard_id: str) -> DashboardObject:
+    def retrieve(
+        self,
+        dashboard_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DashboardObject:
         """Retrieve a dashboard by ID."""
         return self._request(
             "GET",
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
+            timeout=timeout,
         )
 
     def update(
@@ -63,6 +78,7 @@ class Dashboards(SyncAPIResource):
         title: str | None = None,
         description: str | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Update a dashboard's title, description, or both."""
         body: dict[str, Any] = {}
@@ -77,6 +93,7 @@ class Dashboards(SyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
     def replace(
@@ -87,6 +104,7 @@ class Dashboards(SyncAPIResource):
         title: str | None = None,
         description: str | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Replace a dashboard's widgets entirely."""
         body: dict[str, Any] = {"widgets": widgets}
@@ -101,14 +119,21 @@ class Dashboards(SyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
-    def delete(self, dashboard_id: str) -> DeleteDashboardResponse:
+    def delete(
+        self,
+        dashboard_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DeleteDashboardResponse:
         """Delete a dashboard."""
         return self._request(
             "DELETE",
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DeleteDashboardResponse,
+            timeout=timeout,
         )
 
     def add_widget(
@@ -121,6 +146,7 @@ class Dashboards(SyncAPIResource):
         fill_gaps: bool | None = None,
         position: dict[str, int] | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AddDashboardWidgetResponse:
         """Add a widget to a dashboard."""
         body: dict[str, Any] = {"title": title, "display": display}
@@ -137,6 +163,7 @@ class Dashboards(SyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets",
             cast_to=AddDashboardWidgetResponse,
             body=body,
+            timeout=timeout,
         )
 
     def update_widget(
@@ -150,6 +177,7 @@ class Dashboards(SyncAPIResource):
         fill_gaps: bool | None = None,
         position: dict[str, int] | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Update a widget on a dashboard."""
         body: dict[str, Any] = {}
@@ -170,6 +198,7 @@ class Dashboards(SyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets/{quote(widget_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
     def delete_widget(
@@ -178,6 +207,7 @@ class Dashboards(SyncAPIResource):
         widget_id: str,
         *,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Delete a widget from a dashboard."""
         params: dict[str, str] = {}
@@ -188,18 +218,24 @@ class Dashboards(SyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets/{quote(widget_id)}",
             cast_to=DashboardObject,
             params=params or None,
+            timeout=timeout,
         )
 
 
 class AsyncDashboards(AsyncAPIResource):
     """Async methods for managing dashboards."""
 
-    async def list(self) -> ListDashboardsResult:
+    async def list(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ListDashboardsResult:
         """List all dashboards."""
         return await self._request(
             "GET",
             "/api/v1/query/dashboards",
             cast_to=ListDashboardsResult,
+            timeout=timeout,
         )
 
     async def create(
@@ -208,6 +244,7 @@ class AsyncDashboards(AsyncAPIResource):
         title: str,
         description: str | None = None,
         widgets: builtins.list[dict[str, Any]] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Create a custom dashboard."""
         body: dict[str, Any] = {"title": title}
@@ -220,14 +257,21 @@ class AsyncDashboards(AsyncAPIResource):
             "/api/v1/query/dashboards",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
-    async def retrieve(self, dashboard_id: str) -> DashboardObject:
+    async def retrieve(
+        self,
+        dashboard_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DashboardObject:
         """Retrieve a dashboard by ID."""
         return await self._request(
             "GET",
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
+            timeout=timeout,
         )
 
     async def update(
@@ -237,6 +281,7 @@ class AsyncDashboards(AsyncAPIResource):
         title: str | None = None,
         description: str | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Update a dashboard's title, description, or both."""
         body: dict[str, Any] = {}
@@ -251,6 +296,7 @@ class AsyncDashboards(AsyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
     async def replace(
@@ -261,6 +307,7 @@ class AsyncDashboards(AsyncAPIResource):
         title: str | None = None,
         description: str | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Replace a dashboard's widgets entirely."""
         body: dict[str, Any] = {"widgets": widgets}
@@ -275,14 +322,21 @@ class AsyncDashboards(AsyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
-    async def delete(self, dashboard_id: str) -> DeleteDashboardResponse:
+    async def delete(
+        self,
+        dashboard_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DeleteDashboardResponse:
         """Delete a dashboard."""
         return await self._request(
             "DELETE",
             f"/api/v1/query/dashboards/{quote(dashboard_id)}",
             cast_to=DeleteDashboardResponse,
+            timeout=timeout,
         )
 
     async def add_widget(
@@ -295,6 +349,7 @@ class AsyncDashboards(AsyncAPIResource):
         fill_gaps: bool | None = None,
         position: dict[str, int] | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AddDashboardWidgetResponse:
         """Add a widget to a dashboard."""
         body: dict[str, Any] = {"title": title, "display": display}
@@ -311,6 +366,7 @@ class AsyncDashboards(AsyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets",
             cast_to=AddDashboardWidgetResponse,
             body=body,
+            timeout=timeout,
         )
 
     async def update_widget(
@@ -324,6 +380,7 @@ class AsyncDashboards(AsyncAPIResource):
         fill_gaps: bool | None = None,
         position: dict[str, int] | None = None,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Update a widget on a dashboard."""
         body: dict[str, Any] = {}
@@ -344,6 +401,7 @@ class AsyncDashboards(AsyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets/{quote(widget_id)}",
             cast_to=DashboardObject,
             body=body,
+            timeout=timeout,
         )
 
     async def delete_widget(
@@ -352,6 +410,7 @@ class AsyncDashboards(AsyncAPIResource):
         widget_id: str,
         *,
         revision: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> DashboardObject:
         """Delete a widget from a dashboard."""
         params: dict[str, str] = {}
@@ -362,4 +421,5 @@ class AsyncDashboards(AsyncAPIResource):
             f"/api/v1/query/dashboards/{quote(dashboard_id)}/widgets/{quote(widget_id)}",
             cast_to=DashboardObject,
             params=params or None,
+            timeout=timeout,
         )

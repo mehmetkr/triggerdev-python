@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -30,6 +33,7 @@ class BulkActions(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[BulkActionObject]:
         """List bulk actions with optional pagination.
 
@@ -37,6 +41,7 @@ class BulkActions(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of bulk action objects.
@@ -53,6 +58,7 @@ class BulkActions(SyncAPIResource):
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+            timeout=timeout,
         )
         return SyncCursorPage[BulkActionObject].from_response(
             data=result.data,
@@ -64,11 +70,14 @@ class BulkActions(SyncAPIResource):
     def create(
         self,
         body: CancelByFilterBody | CancelByRunIdsBody | ReplayByFilterBody | ReplayByRunIdsBody,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateBulkActionResponse:
         """Create a bulk action (cancel or replay).
 
         Args:
             body: The bulk action request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created bulk action response.
@@ -78,13 +87,20 @@ class BulkActions(SyncAPIResource):
             "/api/v1/bulk-actions",
             cast_to=CreateBulkActionResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
-    def retrieve(self, bulk_action_id: str) -> BulkActionObject:
+    def retrieve(
+        self,
+        bulk_action_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BulkActionObject:
         """Retrieve a bulk action by ID.
 
         Args:
             bulk_action_id: The bulk action identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The bulk action object.
@@ -93,13 +109,20 @@ class BulkActions(SyncAPIResource):
             "GET",
             f"/api/v1/bulk-actions/{quote(bulk_action_id)}",
             cast_to=BulkActionObject,
+            timeout=timeout,
         )
 
-    def abort(self, bulk_action_id: str) -> AbortBulkActionResponse:
+    def abort(
+        self,
+        bulk_action_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> AbortBulkActionResponse:
         """Abort a running bulk action.
 
         Args:
             bulk_action_id: The bulk action identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The abort response.
@@ -108,6 +131,7 @@ class BulkActions(SyncAPIResource):
             "POST",
             f"/api/v1/bulk-actions/{quote(bulk_action_id)}/abort",
             cast_to=AbortBulkActionResponse,
+            timeout=timeout,
         )
 
 
@@ -120,6 +144,7 @@ class AsyncBulkActions(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[BulkActionObject]:
         """List bulk actions with optional pagination.
 
@@ -127,6 +152,7 @@ class AsyncBulkActions(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of bulk action objects.
@@ -143,6 +169,7 @@ class AsyncBulkActions(AsyncAPIResource):
             "/api/v1/bulk-actions",
             cast_to=ListBulkActionsResult,
             params=params or None,
+            timeout=timeout,
         )
         return AsyncCursorPage[BulkActionObject].from_response(
             data=result.data,
@@ -154,11 +181,14 @@ class AsyncBulkActions(AsyncAPIResource):
     async def create(
         self,
         body: CancelByFilterBody | CancelByRunIdsBody | ReplayByFilterBody | ReplayByRunIdsBody,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateBulkActionResponse:
         """Create a bulk action (cancel or replay).
 
         Args:
             body: The bulk action request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created bulk action response.
@@ -168,13 +198,20 @@ class AsyncBulkActions(AsyncAPIResource):
             "/api/v1/bulk-actions",
             cast_to=CreateBulkActionResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
-    async def retrieve(self, bulk_action_id: str) -> BulkActionObject:
+    async def retrieve(
+        self,
+        bulk_action_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BulkActionObject:
         """Retrieve a bulk action by ID.
 
         Args:
             bulk_action_id: The bulk action identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The bulk action object.
@@ -183,13 +220,20 @@ class AsyncBulkActions(AsyncAPIResource):
             "GET",
             f"/api/v1/bulk-actions/{quote(bulk_action_id)}",
             cast_to=BulkActionObject,
+            timeout=timeout,
         )
 
-    async def abort(self, bulk_action_id: str) -> AbortBulkActionResponse:
+    async def abort(
+        self,
+        bulk_action_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> AbortBulkActionResponse:
         """Abort a running bulk action.
 
         Args:
             bulk_action_id: The bulk action identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The abort response.
@@ -198,4 +242,5 @@ class AsyncBulkActions(AsyncAPIResource):
             "POST",
             f"/api/v1/bulk-actions/{quote(bulk_action_id)}/abort",
             cast_to=AbortBulkActionResponse,
+            timeout=timeout,
         )
