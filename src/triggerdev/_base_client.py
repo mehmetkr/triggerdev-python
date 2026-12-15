@@ -110,6 +110,7 @@ class BaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -122,6 +123,7 @@ class BaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> None: ...
 
     @overload
@@ -134,6 +136,7 @@ class BaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> dict[str, Any]: ...
 
     def _request(
@@ -146,6 +149,7 @@ class BaseClient:
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
         max_retries: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         url = f"{self.base_url}{path}"
         retries = max_retries if max_retries is not None else self.max_retries
@@ -159,15 +163,21 @@ class BaseClient:
         if body is not None:
             headers["content-type"] = "application/json"
 
+        request_kwargs: dict[str, Any] = {
+            "json": body,
+            "params": params,
+            "headers": headers,
+        }
+        if timeout is not None:
+            request_kwargs["timeout"] = timeout
+
         for attempt in range(retries + 1):
             response: httpx2.Response | None = None
             try:
                 response = self._client.request(
                     method,
                     url,
-                    json=body,
-                    params=params,
-                    headers=headers,
+                    **request_kwargs,
                 )
             except httpx2.TimeoutException as exc:
                 if attempt >= retries or not is_retryable_method(method):
@@ -327,6 +337,7 @@ class AsyncBaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -339,6 +350,7 @@ class AsyncBaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> None: ...
 
     @overload
@@ -351,6 +363,7 @@ class AsyncBaseClient:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> dict[str, Any]: ...
 
     async def _request(
@@ -363,6 +376,7 @@ class AsyncBaseClient:
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
         max_retries: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         url = f"{self.base_url}{path}"
         retries = max_retries if max_retries is not None else self.max_retries
@@ -376,15 +390,21 @@ class AsyncBaseClient:
         if body is not None:
             headers["content-type"] = "application/json"
 
+        request_kwargs: dict[str, Any] = {
+            "json": body,
+            "params": params,
+            "headers": headers,
+        }
+        if timeout is not None:
+            request_kwargs["timeout"] = timeout
+
         for attempt in range(retries + 1):
             response: httpx2.Response | None = None
             try:
                 response = await self._client.request(
                     method,
                     url,
-                    json=body,
-                    params=params,
-                    headers=headers,
+                    **request_kwargs,
                 )
             except httpx2.TimeoutException as exc:
                 if attempt >= retries or not is_retryable_method(method):
@@ -476,6 +496,7 @@ class SyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -488,6 +509,7 @@ class SyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> None: ...
 
     @overload
@@ -500,6 +522,7 @@ class SyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> dict[str, Any]: ...
 
     def _request(
@@ -511,6 +534,7 @@ class SyncAPIResource:
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         return self._client._request(  # pyright: ignore[reportPrivateUsage]
             method,
@@ -519,6 +543,7 @@ class SyncAPIResource:
             body=body,
             params=params,
             auth_required=auth_required,
+            timeout=timeout,
         )
 
 
@@ -540,6 +565,7 @@ class AsyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> _ModelT: ...
 
     @overload
@@ -552,6 +578,7 @@ class AsyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> None: ...
 
     @overload
@@ -564,6 +591,7 @@ class AsyncAPIResource:
         body: dict[str, Any] | None = ...,
         params: dict[str, Any] | None = ...,
         auth_required: bool = ...,
+        timeout: float | httpx2.Timeout | None = ...,
     ) -> dict[str, Any]: ...
 
     async def _request(
@@ -575,6 +603,7 @@ class AsyncAPIResource:
         body: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         auth_required: bool = True,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> _ModelT | dict[str, Any] | None:
         return await self._client._request(  # pyright: ignore[reportPrivateUsage]
             method,
@@ -583,4 +612,5 @@ class AsyncAPIResource:
             body=body,
             params=params,
             auth_required=auth_required,
+            timeout=timeout,
         )
