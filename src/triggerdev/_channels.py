@@ -2,19 +2,30 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager, suppress
+import asyncio
+import logging
+import time
+from contextlib import asynccontextmanager, contextmanager, suppress
 from typing import TYPE_CHECKING, Any
+
+import httpx2
 
 from triggerdev._exceptions import (
     SessionClosedError,
     SessionExpiredError,
+    StreamingError,
+)
+from triggerdev._retry import (
+    DEFAULT_MAX_STREAM_RECONNECTS,
+    calculate_retry_delay,
+    should_retry_status,
 )
 from triggerdev._streaming import AsyncStream, ServerSentEvent, Stream
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import AsyncGenerator, AsyncIterator, Generator, Iterator
 
-    import httpx2
+logger = logging.getLogger(__name__)
 
 
 class ChannelClient:
@@ -91,6 +102,21 @@ class ChannelClient:
             yield stream
         finally:
             response.close()
+
+    @contextmanager
+    def read_with_reconnect(
+        self,
+        session: str,
+        *,
+        max_reconnects: int = DEFAULT_MAX_STREAM_RECONNECTS,
+    ) -> Generator[ReconnectingStream]:
+        """Read with automatic reconnection on transient failures.
+
+        Args:
+            session: The session ID.
+            max_reconnects: Maximum reconnection attempts before raising.
+        """
+        yield ReconnectingStream(self, session, max_reconnects)
 
     def drain(
         self,
@@ -207,6 +233,21 @@ class AsyncChannelClient:
             raise
         return AsyncStream(response)
 
+    @asynccontextmanager
+    async def read_with_reconnect(
+        self,
+        session: str,
+        *,
+        max_reconnects: int = DEFAULT_MAX_STREAM_RECONNECTS,
+    ) -> AsyncGenerator[AsyncReconnectingStream]:
+        """Read with automatic reconnection on transient failures.
+
+        Args:
+            session: The session ID.
+            max_reconnects: Maximum reconnection attempts before raising.
+        """
+        yield AsyncReconnectingStream(self, session, max_reconnects)
+
     async def drain(
         self,
         session: str,
@@ -246,3 +287,108 @@ class AsyncChannelClient:
                 body=body,
             )
         response.raise_for_status()
+
+
+def _is_retryable_error(exc: Exception) -> bool:
+    if isinstance(exc, httpx2.TransportError):
+        return True
+    if isinstance(exc, httpx2.HTTPStatusError):
+        return should_retry_status(exc.response.status_code)
+    return False
+
+
+class ReconnectingStream:
+    """Sync iterator that transparently reconnects on transient failures."""
+
+    def __init__(
+        self,
+        client: ChannelClient,
+        session: str,
+        max_reconnects: int,
+    ) -> None:
+        self._client = client
+        self._session = session
+        self._max_reconnects = max_reconnects
+        self._last_event_id: str | None = None
+
+    def __iter__(self) -> Iterator[ServerSentEvent]:
+        reconnects = 0
+        while True:
+            try:
+                with self._client.read(
+                    self._session,
+                    last_event_id=self._last_event_id,
+                ) as stream:
+                    for event in stream:
+                        if event.id:
+                            self._last_event_id = event.id
+                        yield event
+                    return
+            except (SessionClosedError, SessionExpiredError):
+                raise
+            except Exception as exc:
+                if not _is_retryable_error(exc):
+                    raise
+                reconnects += 1
+                if reconnects > self._max_reconnects:
+                    raise StreamingError(
+                        f"Stream reconnect failed after {reconnects} attempts",
+                    ) from exc
+                delay = calculate_retry_delay(reconnects - 1)
+                if delay is not None:
+                    logger.debug(
+                        "Reconnecting stream (attempt %d/%d, delay %.1fs)",
+                        reconnects,
+                        self._max_reconnects,
+                        delay,
+                    )
+                    time.sleep(delay)
+
+
+class AsyncReconnectingStream:
+    """Async iterator that transparently reconnects on transient failures."""
+
+    def __init__(
+        self,
+        client: AsyncChannelClient,
+        session: str,
+        max_reconnects: int,
+    ) -> None:
+        self._client = client
+        self._session = session
+        self._max_reconnects = max_reconnects
+        self._last_event_id: str | None = None
+
+    async def __aiter__(self) -> AsyncIterator[ServerSentEvent]:
+        reconnects = 0
+        while True:
+            try:
+                stream = await self._client.read(
+                    self._session,
+                    last_event_id=self._last_event_id,
+                )
+                async with stream:
+                    async for event in stream:
+                        if event.id:
+                            self._last_event_id = event.id
+                        yield event
+                    return
+            except (SessionClosedError, SessionExpiredError):
+                raise
+            except Exception as exc:
+                if not _is_retryable_error(exc):
+                    raise
+                reconnects += 1
+                if reconnects > self._max_reconnects:
+                    raise StreamingError(
+                        f"Stream reconnect failed after {reconnects} attempts",
+                    ) from exc
+                delay = calculate_retry_delay(reconnects - 1)
+                if delay is not None:
+                    logger.debug(
+                        "Reconnecting stream (attempt %d/%d, delay %.1fs)",
+                        reconnects,
+                        self._max_reconnects,
+                        delay,
+                    )
+                    await asyncio.sleep(delay)
