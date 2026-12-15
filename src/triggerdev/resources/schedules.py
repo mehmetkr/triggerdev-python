@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncOffsetPage, SyncOffsetPage
@@ -22,12 +25,14 @@ class Schedules(SyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncOffsetPage[ScheduleObject]:
         """List schedules with optional pagination.
 
         Args:
             page: Page number to retrieve.
             per_page: Number of items per page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of schedule objects.
@@ -42,6 +47,7 @@ class Schedules(SyncAPIResource):
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncOffsetPage[ScheduleObject].from_response(
@@ -60,6 +66,7 @@ class Schedules(SyncAPIResource):
         deduplication_key: str,
         external_id: str | None = None,
         timezone: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ScheduleObject:
         """Create a new schedule.
 
@@ -69,6 +76,7 @@ class Schedules(SyncAPIResource):
             deduplication_key: Key to prevent duplicate schedules.
             external_id: Optional external identifier.
             timezone: IANA timezone for the cron expression.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created schedule object.
@@ -87,13 +95,20 @@ class Schedules(SyncAPIResource):
             "/api/v1/schedules",
             cast_to=ScheduleObject,
             body=body,
+            timeout=timeout,
         )
 
-    def retrieve(self, schedule_id: str) -> ScheduleObject:
+    def retrieve(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Retrieve a schedule by ID.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The schedule object.
@@ -102,6 +117,7 @@ class Schedules(SyncAPIResource):
             "GET",
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
     def update(
@@ -112,6 +128,7 @@ class Schedules(SyncAPIResource):
         cron: str,
         external_id: str | None = None,
         timezone: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ScheduleObject:
         """Update an existing schedule.
 
@@ -121,6 +138,7 @@ class Schedules(SyncAPIResource):
             cron: Cron expression for the schedule.
             external_id: Optional external identifier.
             timezone: IANA timezone for the cron expression.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated schedule object.
@@ -138,25 +156,39 @@ class Schedules(SyncAPIResource):
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
             body=body,
+            timeout=timeout,
         )
 
-    def delete(self, schedule_id: str) -> None:
+    def delete(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> None:
         """Delete a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
         """
         self._request(
             "DELETE",
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=None,
+            timeout=timeout,
         )
 
-    def activate(self, schedule_id: str) -> ScheduleObject:
+    def activate(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Activate a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The activated schedule object.
@@ -165,13 +197,20 @@ class Schedules(SyncAPIResource):
             "POST",
             f"/api/v1/schedules/{quote(schedule_id)}/activate",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
-    def deactivate(self, schedule_id: str) -> ScheduleObject:
+    def deactivate(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Deactivate a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The deactivated schedule object.
@@ -180,17 +219,20 @@ class Schedules(SyncAPIResource):
             "POST",
             f"/api/v1/schedules/{quote(schedule_id)}/deactivate",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
     def timezones(
         self,
         *,
         exclude_utc: bool = False,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> GetTimezonesResult:
         """List supported timezones.
 
         Args:
             exclude_utc: Exclude UTC from the list.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The available timezones.
@@ -203,6 +245,7 @@ class Schedules(SyncAPIResource):
             "/api/v1/timezones",
             cast_to=GetTimezonesResult,
             params=params or None,
+            timeout=timeout,
         )
 
 
@@ -214,12 +257,14 @@ class AsyncSchedules(AsyncAPIResource):
         *,
         page: int | None = None,
         per_page: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncOffsetPage[ScheduleObject]:
         """List schedules with optional pagination.
 
         Args:
             page: Page number to retrieve.
             per_page: Number of items per page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of schedule objects.
@@ -234,6 +279,7 @@ class AsyncSchedules(AsyncAPIResource):
             "/api/v1/schedules",
             cast_to=ListSchedulesResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncOffsetPage[ScheduleObject].from_response(
@@ -252,6 +298,7 @@ class AsyncSchedules(AsyncAPIResource):
         deduplication_key: str,
         external_id: str | None = None,
         timezone: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ScheduleObject:
         """Create a new schedule.
 
@@ -261,6 +308,7 @@ class AsyncSchedules(AsyncAPIResource):
             deduplication_key: Key to prevent duplicate schedules.
             external_id: Optional external identifier.
             timezone: IANA timezone for the cron expression.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created schedule object.
@@ -279,13 +327,20 @@ class AsyncSchedules(AsyncAPIResource):
             "/api/v1/schedules",
             cast_to=ScheduleObject,
             body=body,
+            timeout=timeout,
         )
 
-    async def retrieve(self, schedule_id: str) -> ScheduleObject:
+    async def retrieve(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Retrieve a schedule by ID.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The schedule object.
@@ -294,6 +349,7 @@ class AsyncSchedules(AsyncAPIResource):
             "GET",
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
     async def update(
@@ -304,6 +360,7 @@ class AsyncSchedules(AsyncAPIResource):
         cron: str,
         external_id: str | None = None,
         timezone: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ScheduleObject:
         """Update an existing schedule.
 
@@ -313,6 +370,7 @@ class AsyncSchedules(AsyncAPIResource):
             cron: Cron expression for the schedule.
             external_id: Optional external identifier.
             timezone: IANA timezone for the cron expression.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated schedule object.
@@ -330,25 +388,39 @@ class AsyncSchedules(AsyncAPIResource):
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=ScheduleObject,
             body=body,
+            timeout=timeout,
         )
 
-    async def delete(self, schedule_id: str) -> None:
+    async def delete(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> None:
         """Delete a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
         """
         await self._request(
             "DELETE",
             f"/api/v1/schedules/{quote(schedule_id)}",
             cast_to=None,
+            timeout=timeout,
         )
 
-    async def activate(self, schedule_id: str) -> ScheduleObject:
+    async def activate(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Activate a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The activated schedule object.
@@ -357,13 +429,20 @@ class AsyncSchedules(AsyncAPIResource):
             "POST",
             f"/api/v1/schedules/{quote(schedule_id)}/activate",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
-    async def deactivate(self, schedule_id: str) -> ScheduleObject:
+    async def deactivate(
+        self,
+        schedule_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ScheduleObject:
         """Deactivate a schedule.
 
         Args:
             schedule_id: The schedule identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The deactivated schedule object.
@@ -372,17 +451,20 @@ class AsyncSchedules(AsyncAPIResource):
             "POST",
             f"/api/v1/schedules/{quote(schedule_id)}/deactivate",
             cast_to=ScheduleObject,
+            timeout=timeout,
         )
 
     async def timezones(
         self,
         *,
         exclude_utc: bool = False,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> GetTimezonesResult:
         """List supported timezones.
 
         Args:
             exclude_utc: Exclude UTC from the list.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The available timezones.
@@ -395,4 +477,5 @@ class AsyncSchedules(AsyncAPIResource):
             "/api/v1/timezones",
             cast_to=GetTimezonesResult,
             params=params or None,
+            timeout=timeout,
         )

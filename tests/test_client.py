@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 from unittest.mock import patch
 
 import httpx2
@@ -189,8 +190,52 @@ class TestErrorMapping:
             client.runs.retrieve("run_1234")
 
 
+class TestPerRequestTimeout:
+    def test_timeout_float_forwarded_to_httpx(self) -> None:
+        with Client(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            client.schedules.timezones(timeout=5.0)
+            assert captured_kwargs["timeout"] == 5.0
+
+    def test_timeout_object_forwarded_to_httpx(self) -> None:
+        t = httpx2.Timeout(10.0, connect=2.0)
+        with Client(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            client.schedules.timezones(timeout=t)
+            assert captured_kwargs["timeout"] is t
+
+    def test_no_timeout_omits_kwarg(self) -> None:
+        with Client(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            client.schedules.timezones()
+            assert "timeout" not in captured_kwargs
+
+
 class TestPublicReExports:
     def test_client_importable_from_package(self) -> None:
         import triggerdev
 
         assert hasattr(triggerdev, "Client")
+
+    def test_timeout_importable_from_package(self) -> None:
+        from triggerdev import Timeout
+
+        assert Timeout is httpx2.Timeout

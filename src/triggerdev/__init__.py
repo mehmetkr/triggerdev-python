@@ -29,6 +29,7 @@ from triggerdev._pagination import (
     SyncCursorPage,
     SyncOffsetPage,
 )
+from triggerdev._timeout import Timeout
 from triggerdev._version import __version__
 
 __all__ = [
@@ -55,6 +56,7 @@ __all__ = [
     "StreamingError",
     "SyncCursorPage",
     "SyncOffsetPage",
+    "Timeout",
     "TriggerDevError",
     "UnprocessableEntityError",
     "__version__",

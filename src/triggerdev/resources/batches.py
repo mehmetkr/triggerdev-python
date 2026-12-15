@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import httpx2
+
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._url import quote
 from triggerdev.types.batches import (
@@ -13,11 +18,17 @@ from triggerdev.types.batches import (
 class Batches(SyncAPIResource):
     """Methods for retrieving batch status and results."""
 
-    def retrieve(self, batch_id: str) -> BatchObject:
+    def retrieve(
+        self,
+        batch_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BatchObject:
         """Retrieve a batch by ID.
 
         Args:
             batch_id: The batch identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch object.
@@ -26,13 +37,20 @@ class Batches(SyncAPIResource):
             "GET",
             f"/api/v1/batches/{quote(batch_id)}",
             cast_to=BatchObject,
+            timeout=timeout,
         )
 
-    def results(self, batch_id: str) -> BatchResultsResponse:
+    def results(
+        self,
+        batch_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BatchResultsResponse:
         """Retrieve the results of a batch.
 
         Args:
             batch_id: The batch identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch results.
@@ -41,17 +59,24 @@ class Batches(SyncAPIResource):
             "GET",
             f"/api/v1/batches/{quote(batch_id)}/results",
             cast_to=BatchResultsResponse,
+            timeout=timeout,
         )
 
 
 class AsyncBatches(AsyncAPIResource):
     """Async methods for retrieving batch status and results."""
 
-    async def retrieve(self, batch_id: str) -> BatchObject:
+    async def retrieve(
+        self,
+        batch_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BatchObject:
         """Retrieve a batch by ID.
 
         Args:
             batch_id: The batch identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch object.
@@ -60,13 +85,20 @@ class AsyncBatches(AsyncAPIResource):
             "GET",
             f"/api/v1/batches/{quote(batch_id)}",
             cast_to=BatchObject,
+            timeout=timeout,
         )
 
-    async def results(self, batch_id: str) -> BatchResultsResponse:
+    async def results(
+        self,
+        batch_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> BatchResultsResponse:
         """Retrieve the results of a batch.
 
         Args:
             batch_id: The batch identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch results.
@@ -75,4 +107,5 @@ class AsyncBatches(AsyncAPIResource):
             "GET",
             f"/api/v1/batches/{quote(batch_id)}/results",
             cast_to=BatchResultsResponse,
+            timeout=timeout,
         )

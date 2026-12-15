@@ -21,6 +21,8 @@ from triggerdev.types.runs import (
 )
 
 if TYPE_CHECKING:
+    import httpx2
+
     from triggerdev.types.shared import TTL, Machine, RunTags
 
 
@@ -100,6 +102,7 @@ class Runs(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[ListRunItem]:
         """List runs with optional filters.
 
@@ -118,6 +121,7 @@ class Runs(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of run list items.
@@ -143,6 +147,7 @@ class Runs(SyncAPIResource):
             "/api/v1/runs",
             cast_to=ListRunsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncCursorPage[ListRunItem].from_response(
@@ -166,11 +171,17 @@ class Runs(SyncAPIResource):
             ),
         )
 
-    def retrieve(self, run_id: str) -> RetrieveRunResponse:
+    def retrieve(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> RetrieveRunResponse:
         """Retrieve a run by ID.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The run details.
@@ -179,13 +190,20 @@ class Runs(SyncAPIResource):
             "GET",
             f"/api/v3/runs/{quote(run_id)}",
             cast_to=RetrieveRunResponse,
+            timeout=timeout,
         )
 
-    def result(self, run_id: str) -> RunResultResponse:
+    def result(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> RunResultResponse:
         """Retrieve the output of a completed run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The run result.
@@ -194,13 +212,20 @@ class Runs(SyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/result",
             cast_to=RunResultResponse,
+            timeout=timeout,
         )
 
-    def events(self, run_id: str) -> dict[str, Any]:
+    def events(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> dict[str, Any]:
         """Retrieve events for a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw event data.
@@ -209,13 +234,20 @@ class Runs(SyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/events",
             cast_to=RAW,
+            timeout=timeout,
         )
 
-    def trace(self, run_id: str) -> dict[str, Any]:
+    def trace(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> dict[str, Any]:
         """Retrieve the full trace for a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw trace data.
@@ -224,6 +256,7 @@ class Runs(SyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
+            timeout=timeout,
         )
 
     def trace_paged(
@@ -232,6 +265,7 @@ class Runs(SyncAPIResource):
         *,
         page_size: int | None = None,
         page_after: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> dict[str, Any]:
         """Retrieve a paginated trace for a run.
 
@@ -239,6 +273,7 @@ class Runs(SyncAPIResource):
             run_id: The run identifier.
             page_size: Number of trace events per page.
             page_after: Cursor for the next page of trace events.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw paginated trace data.
@@ -253,6 +288,7 @@ class Runs(SyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
             params=params or None,
+            timeout=timeout,
         )
 
     def replay(
@@ -275,6 +311,7 @@ class Runs(SyncAPIResource):
         max_attempts: int | None = None,
         max_duration: float | None = None,
         priority: float | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ReplayRunResponse:
         """Replay a run with optional overrides.
 
@@ -296,6 +333,7 @@ class Runs(SyncAPIResource):
             max_attempts: Maximum retry attempts.
             max_duration: Maximum run duration in seconds.
             priority: Run priority.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The replayed run.
@@ -338,13 +376,20 @@ class Runs(SyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/replay",
             cast_to=ReplayRunResponse,
             body=body or None,
+            timeout=timeout,
         )
 
-    def cancel(self, run_id: str) -> CancelRunResponse:
+    def cancel(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CancelRunResponse:
         """Cancel a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The cancellation response.
@@ -353,6 +398,7 @@ class Runs(SyncAPIResource):
             "POST",
             f"/api/v2/runs/{quote(run_id)}/cancel",
             cast_to=CancelRunResponse,
+            timeout=timeout,
         )
 
     def reschedule(
@@ -360,12 +406,14 @@ class Runs(SyncAPIResource):
         run_id: str,
         *,
         delay: str | datetime,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> RetrieveRunResponse:
         """Reschedule a delayed run.
 
         Args:
             run_id: The run identifier.
             delay: New delay as an ISO 8601 duration or datetime.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated run details.
@@ -376,6 +424,7 @@ class Runs(SyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/reschedule",
             cast_to=RetrieveRunResponse,
             body={"delay": delay_val},
+            timeout=timeout,
         )
 
     def update_metadata(
@@ -383,12 +432,14 @@ class Runs(SyncAPIResource):
         run_id: str,
         *,
         metadata: dict[str, Any],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> UpdateMetadataResponse:
         """Update metadata on a run.
 
         Args:
             run_id: The run identifier.
             metadata: Key-value pairs to set as the run metadata.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated metadata response.
@@ -398,6 +449,7 @@ class Runs(SyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/metadata",
             cast_to=UpdateMetadataResponse,
             body={"metadata": metadata},
+            timeout=timeout,
         )
 
     def add_tags(
@@ -405,12 +457,14 @@ class Runs(SyncAPIResource):
         run_id: str,
         *,
         tags: _List[str] | str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AddTagsResponse:
         """Add tags to a run.
 
         Args:
             run_id: The run identifier.
             tags: One or more tags to add.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated tags response.
@@ -421,6 +475,7 @@ class Runs(SyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/tags",
             cast_to=AddTagsResponse,
             body={"tags": tag_list},
+            timeout=timeout,
         )
 
 
@@ -444,6 +499,7 @@ class AsyncRuns(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[ListRunItem]:
         """List runs with optional filters.
 
@@ -462,6 +518,7 @@ class AsyncRuns(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of run list items.
@@ -487,6 +544,7 @@ class AsyncRuns(AsyncAPIResource):
             "/api/v1/runs",
             cast_to=ListRunsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncCursorPage[ListRunItem].from_response(
@@ -510,11 +568,17 @@ class AsyncRuns(AsyncAPIResource):
             ),
         )
 
-    async def retrieve(self, run_id: str) -> RetrieveRunResponse:
+    async def retrieve(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> RetrieveRunResponse:
         """Retrieve a run by ID.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The run details.
@@ -523,13 +587,20 @@ class AsyncRuns(AsyncAPIResource):
             "GET",
             f"/api/v3/runs/{quote(run_id)}",
             cast_to=RetrieveRunResponse,
+            timeout=timeout,
         )
 
-    async def result(self, run_id: str) -> RunResultResponse:
+    async def result(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> RunResultResponse:
         """Retrieve the output of a completed run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The run result.
@@ -538,13 +609,20 @@ class AsyncRuns(AsyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/result",
             cast_to=RunResultResponse,
+            timeout=timeout,
         )
 
-    async def events(self, run_id: str) -> dict[str, Any]:
+    async def events(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> dict[str, Any]:
         """Retrieve events for a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw event data.
@@ -553,13 +631,20 @@ class AsyncRuns(AsyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/events",
             cast_to=RAW,
+            timeout=timeout,
         )
 
-    async def trace(self, run_id: str) -> dict[str, Any]:
+    async def trace(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> dict[str, Any]:
         """Retrieve the full trace for a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw trace data.
@@ -568,6 +653,7 @@ class AsyncRuns(AsyncAPIResource):
             "GET",
             f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
+            timeout=timeout,
         )
 
     async def trace_paged(
@@ -576,6 +662,7 @@ class AsyncRuns(AsyncAPIResource):
         *,
         page_size: int | None = None,
         page_after: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> dict[str, Any]:
         """Retrieve a paginated trace for a run.
 
@@ -583,6 +670,7 @@ class AsyncRuns(AsyncAPIResource):
             run_id: The run identifier.
             page_size: Number of trace events per page.
             page_after: Cursor for the next page of trace events.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The raw paginated trace data.
@@ -597,6 +685,7 @@ class AsyncRuns(AsyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/trace",
             cast_to=RAW,
             params=params or None,
+            timeout=timeout,
         )
 
     async def replay(
@@ -619,6 +708,7 @@ class AsyncRuns(AsyncAPIResource):
         max_attempts: int | None = None,
         max_duration: float | None = None,
         priority: float | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ReplayRunResponse:
         """Replay a run with optional overrides.
 
@@ -640,6 +730,7 @@ class AsyncRuns(AsyncAPIResource):
             max_attempts: Maximum retry attempts.
             max_duration: Maximum run duration in seconds.
             priority: Run priority.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The replayed run.
@@ -682,13 +773,20 @@ class AsyncRuns(AsyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/replay",
             cast_to=ReplayRunResponse,
             body=body or None,
+            timeout=timeout,
         )
 
-    async def cancel(self, run_id: str) -> CancelRunResponse:
+    async def cancel(
+        self,
+        run_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CancelRunResponse:
         """Cancel a run.
 
         Args:
             run_id: The run identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The cancellation response.
@@ -697,6 +795,7 @@ class AsyncRuns(AsyncAPIResource):
             "POST",
             f"/api/v2/runs/{quote(run_id)}/cancel",
             cast_to=CancelRunResponse,
+            timeout=timeout,
         )
 
     async def reschedule(
@@ -704,12 +803,14 @@ class AsyncRuns(AsyncAPIResource):
         run_id: str,
         *,
         delay: str | datetime,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> RetrieveRunResponse:
         """Reschedule a delayed run.
 
         Args:
             run_id: The run identifier.
             delay: New delay as an ISO 8601 duration or datetime.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated run details.
@@ -720,6 +821,7 @@ class AsyncRuns(AsyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/reschedule",
             cast_to=RetrieveRunResponse,
             body={"delay": delay_val},
+            timeout=timeout,
         )
 
     async def update_metadata(
@@ -727,12 +829,14 @@ class AsyncRuns(AsyncAPIResource):
         run_id: str,
         *,
         metadata: dict[str, Any],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> UpdateMetadataResponse:
         """Update metadata on a run.
 
         Args:
             run_id: The run identifier.
             metadata: Key-value pairs to set as the run metadata.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated metadata response.
@@ -742,6 +846,7 @@ class AsyncRuns(AsyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/metadata",
             cast_to=UpdateMetadataResponse,
             body={"metadata": metadata},
+            timeout=timeout,
         )
 
     async def add_tags(
@@ -749,12 +854,14 @@ class AsyncRuns(AsyncAPIResource):
         run_id: str,
         *,
         tags: _List[str] | str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AddTagsResponse:
         """Add tags to a run.
 
         Args:
             run_id: The run identifier.
             tags: One or more tags to add.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated tags response.
@@ -765,4 +872,5 @@ class AsyncRuns(AsyncAPIResource):
             f"/api/v1/runs/{quote(run_id)}/tags",
             cast_to=AddTagsResponse,
             body={"tags": tag_list},
+            timeout=timeout,
         )

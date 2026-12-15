@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -29,6 +32,7 @@ class Deployments(SyncAPIResource):
         period: str | None = None,
         from_date: str | None = None,
         to_date: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[DeploymentListItem]:
         """List deployments with optional filters and cursor pagination.
 
@@ -39,6 +43,7 @@ class Deployments(SyncAPIResource):
             period: Filter by relative time period (e.g. "1d", "7d", "3h").
             from_date: Filter by creation date lower bound (ISO 8601).
             to_date: Filter by creation date upper bound (ISO 8601). Only applied when from_date is set.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A cursor page of deployment list items.
@@ -61,6 +66,7 @@ class Deployments(SyncAPIResource):
             "/api/v1/deployments",
             cast_to=ListDeploymentsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncCursorPage[DeploymentListItem].from_response(
@@ -77,11 +83,17 @@ class Deployments(SyncAPIResource):
             ),
         )
 
-    def retrieve(self, deployment_id: str) -> DeploymentDetailObject:
+    def retrieve(
+        self,
+        deployment_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DeploymentDetailObject:
         """Retrieve a deployment by ID.
 
         Args:
             deployment_id: The deployment ID.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The detailed deployment object.
@@ -90,10 +102,18 @@ class Deployments(SyncAPIResource):
             "GET",
             f"/api/v1/deployments/{quote(deployment_id)}",
             cast_to=DeploymentDetailObject,
+            timeout=timeout,
         )
 
-    def latest(self) -> LatestDeploymentObject:
+    def latest(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> LatestDeploymentObject:
         """Retrieve the latest unmanaged deployment.
+
+        Args:
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The latest deployment object.
@@ -102,13 +122,20 @@ class Deployments(SyncAPIResource):
             "GET",
             "/api/v1/deployments/latest",
             cast_to=LatestDeploymentObject,
+            timeout=timeout,
         )
 
-    def promote(self, version: str) -> PromoteDeploymentResult:
+    def promote(
+        self,
+        version: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> PromoteDeploymentResult:
         """Promote a deployment version to be the current version.
 
         Args:
             version: The deployment version to promote (e.g. "20250228.1").
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The promotion result.
@@ -117,6 +144,7 @@ class Deployments(SyncAPIResource):
             "POST",
             f"/api/v1/deployments/{quote(version)}/promote",
             cast_to=PromoteDeploymentResult,
+            timeout=timeout,
         )
 
 
@@ -132,6 +160,7 @@ class AsyncDeployments(AsyncAPIResource):
         period: str | None = None,
         from_date: str | None = None,
         to_date: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[DeploymentListItem]:
         """List deployments with optional filters and cursor pagination.
 
@@ -142,6 +171,7 @@ class AsyncDeployments(AsyncAPIResource):
             period: Filter by relative time period (e.g. "1d", "7d", "3h").
             from_date: Filter by creation date lower bound (ISO 8601).
             to_date: Filter by creation date upper bound (ISO 8601). Only applied when from_date is set.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A cursor page of deployment list items.
@@ -164,6 +194,7 @@ class AsyncDeployments(AsyncAPIResource):
             "/api/v1/deployments",
             cast_to=ListDeploymentsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncCursorPage[DeploymentListItem].from_response(
@@ -180,11 +211,17 @@ class AsyncDeployments(AsyncAPIResource):
             ),
         )
 
-    async def retrieve(self, deployment_id: str) -> DeploymentDetailObject:
+    async def retrieve(
+        self,
+        deployment_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> DeploymentDetailObject:
         """Retrieve a deployment by ID.
 
         Args:
             deployment_id: The deployment ID.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The detailed deployment object.
@@ -193,10 +230,18 @@ class AsyncDeployments(AsyncAPIResource):
             "GET",
             f"/api/v1/deployments/{quote(deployment_id)}",
             cast_to=DeploymentDetailObject,
+            timeout=timeout,
         )
 
-    async def latest(self) -> LatestDeploymentObject:
+    async def latest(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> LatestDeploymentObject:
         """Retrieve the latest unmanaged deployment.
+
+        Args:
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The latest deployment object.
@@ -205,13 +250,20 @@ class AsyncDeployments(AsyncAPIResource):
             "GET",
             "/api/v1/deployments/latest",
             cast_to=LatestDeploymentObject,
+            timeout=timeout,
         )
 
-    async def promote(self, version: str) -> PromoteDeploymentResult:
+    async def promote(
+        self,
+        version: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> PromoteDeploymentResult:
         """Promote a deployment version to be the current version.
 
         Args:
             version: The deployment version to promote (e.g. "20250228.1").
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The promotion result.
@@ -220,4 +272,5 @@ class AsyncDeployments(AsyncAPIResource):
             "POST",
             f"/api/v1/deployments/{quote(version)}/promote",
             cast_to=PromoteDeploymentResult,
+            timeout=timeout,
         )

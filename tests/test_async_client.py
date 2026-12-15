@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 from unittest.mock import patch
 
 import httpx2
@@ -157,6 +158,45 @@ class TestAsyncErrorMapping:
         async with AsyncClient(api_key="tr_dev_sk_test_1234") as client:
             with pytest.raises(APITimeoutError):
                 await client.runs.retrieve("run_1234")
+
+
+class TestAsyncPerRequestTimeout:
+    async def test_timeout_float_forwarded_to_httpx(self) -> None:
+        async with AsyncClient(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            async def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            await client.schedules.timezones(timeout=5.0)
+            assert captured_kwargs["timeout"] == 5.0
+
+    async def test_timeout_object_forwarded_to_httpx(self) -> None:
+        t = httpx2.Timeout(10.0, connect=2.0)
+        async with AsyncClient(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            async def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            await client.schedules.timezones(timeout=t)
+            assert captured_kwargs["timeout"] is t
+
+    async def test_no_timeout_omits_kwarg(self) -> None:
+        async with AsyncClient(api_key="sk_test") as client:
+            captured_kwargs: dict[str, Any] = {}
+
+            async def spy(*args: Any, **kwargs: Any) -> httpx2.Response:
+                captured_kwargs.update(kwargs)
+                return httpx2.Response(200, json={"timezones": []})
+
+            client._client.request = spy  # type: ignore[assignment]
+            await client.schedules.timezones()
+            assert "timeout" not in captured_kwargs
 
 
 class TestAsyncPublicReExports:

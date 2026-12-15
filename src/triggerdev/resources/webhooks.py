@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -67,11 +70,13 @@ class Webhooks(SyncAPIResource):
         self,
         *,
         webhook: _List[str] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ListWebhookEndpointsResult:
         """List webhook endpoints.
 
         Args:
             webhook: Filter by webhook identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The list of webhook endpoints.
@@ -84,13 +89,20 @@ class Webhooks(SyncAPIResource):
             "/api/v1/webhooks/endpoints",
             cast_to=ListWebhookEndpointsResult,
             params=params or None,
+            timeout=timeout,
         )
 
-    def retrieve_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    def retrieve_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Retrieve a webhook endpoint by ID.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The webhook endpoint details.
@@ -99,13 +111,20 @@ class Webhooks(SyncAPIResource):
             "GET",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
-    def enable_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    def enable_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Enable a webhook endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The enabled webhook endpoint.
@@ -114,13 +133,20 @@ class Webhooks(SyncAPIResource):
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/enable",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
-    def disable_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    def disable_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Disable a webhook endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The disabled webhook endpoint.
@@ -129,6 +155,7 @@ class Webhooks(SyncAPIResource):
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/disable",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
     def rotate_endpoint_secret(
@@ -136,12 +163,14 @@ class Webhooks(SyncAPIResource):
         endpoint_id: str,
         *,
         previous_secret_ttl_seconds: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> RotateWebhookEndpointSecretResponse:
         """Rotate a webhook endpoint's signing secret.
 
         Args:
             endpoint_id: The endpoint identifier.
             previous_secret_ttl_seconds: Seconds to keep the old secret valid.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The new signing secret.
@@ -154,6 +183,7 @@ class Webhooks(SyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/rotate-secret",
             cast_to=RotateWebhookEndpointSecretResponse,
             body=body or None,
+            timeout=timeout,
         )
 
     def set_endpoint_secret(
@@ -162,6 +192,7 @@ class Webhooks(SyncAPIResource):
         *,
         secret: str,
         previous_secret_ttl_seconds: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SetWebhookEndpointSecretResponse:
         """Set a webhook endpoint's signing secret.
 
@@ -169,6 +200,7 @@ class Webhooks(SyncAPIResource):
             endpoint_id: The endpoint identifier.
             secret: The new signing secret.
             previous_secret_ttl_seconds: Seconds to keep the old secret valid.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated secret response.
@@ -181,6 +213,7 @@ class Webhooks(SyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/secret",
             cast_to=SetWebhookEndpointSecretResponse,
             body=body,
+            timeout=timeout,
         )
 
     def create_waiter(
@@ -188,12 +221,14 @@ class Webhooks(SyncAPIResource):
         endpoint_id: str,
         *,
         body: CreateWebhookWaiterRequest,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWebhookWaiterResponse:
         """Create a webhook waiter on an endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
             body: The waiter creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created webhook waiter.
@@ -203,13 +238,20 @@ class Webhooks(SyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
-    def cancel_waiter(self, waiter_id: str) -> CancelWebhookWaiterResponse:
+    def cancel_waiter(
+        self,
+        waiter_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CancelWebhookWaiterResponse:
         """Cancel a webhook waiter.
 
         Args:
             waiter_id: The waiter identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The cancellation response.
@@ -218,6 +260,7 @@ class Webhooks(SyncAPIResource):
             "POST",
             f"/api/v1/webhooks/waiters/{quote(waiter_id)}/cancel",
             cast_to=CancelWebhookWaiterResponse,
+            timeout=timeout,
         )
 
     def list_deliveries(
@@ -231,6 +274,7 @@ class Webhooks(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[WebhookDeliveryListItem]:
         """List webhook deliveries with optional filters.
 
@@ -243,6 +287,7 @@ class Webhooks(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of webhook delivery list items.
@@ -262,6 +307,7 @@ class Webhooks(SyncAPIResource):
             "/api/v1/webhooks/deliveries",
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
+            timeout=timeout,
         )
         return SyncCursorPage[WebhookDeliveryListItem].from_response(
             data=result.data,
@@ -278,11 +324,17 @@ class Webhooks(SyncAPIResource):
             ),
         )
 
-    def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:
+    def retrieve_delivery(
+        self,
+        delivery_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookDeliveryObject:
         """Retrieve a webhook delivery by ID.
 
         Args:
             delivery_id: The delivery identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The webhook delivery object.
@@ -291,6 +343,7 @@ class Webhooks(SyncAPIResource):
             "GET",
             f"/api/v1/webhooks/deliveries/{quote(delivery_id)}",
             cast_to=WebhookDeliveryObject,
+            timeout=timeout,
         )
 
     def replay_delivery(
@@ -298,12 +351,14 @@ class Webhooks(SyncAPIResource):
         delivery_id: str,
         *,
         target_id: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ReplayWebhookDeliveryResponse:
         """Replay a webhook delivery.
 
         Args:
             delivery_id: The delivery identifier.
             target_id: Optional target endpoint to replay to.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The replay response.
@@ -316,6 +371,7 @@ class Webhooks(SyncAPIResource):
             f"/api/v1/webhooks/deliveries/{quote(delivery_id)}/replay",
             cast_to=ReplayWebhookDeliveryResponse,
             params=params or None,
+            timeout=timeout,
         )
 
 
@@ -326,11 +382,13 @@ class AsyncWebhooks(AsyncAPIResource):
         self,
         *,
         webhook: _List[str] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ListWebhookEndpointsResult:
         """List webhook endpoints.
 
         Args:
             webhook: Filter by webhook identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The list of webhook endpoints.
@@ -343,13 +401,20 @@ class AsyncWebhooks(AsyncAPIResource):
             "/api/v1/webhooks/endpoints",
             cast_to=ListWebhookEndpointsResult,
             params=params or None,
+            timeout=timeout,
         )
 
-    async def retrieve_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    async def retrieve_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Retrieve a webhook endpoint by ID.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The webhook endpoint details.
@@ -358,13 +423,20 @@ class AsyncWebhooks(AsyncAPIResource):
             "GET",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
-    async def enable_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    async def enable_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Enable a webhook endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The enabled webhook endpoint.
@@ -373,13 +445,20 @@ class AsyncWebhooks(AsyncAPIResource):
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/enable",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
-    async def disable_endpoint(self, endpoint_id: str) -> WebhookEndpointDetailObject:
+    async def disable_endpoint(
+        self,
+        endpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookEndpointDetailObject:
         """Disable a webhook endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The disabled webhook endpoint.
@@ -388,6 +467,7 @@ class AsyncWebhooks(AsyncAPIResource):
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/disable",
             cast_to=WebhookEndpointDetailObject,
+            timeout=timeout,
         )
 
     async def rotate_endpoint_secret(
@@ -395,12 +475,14 @@ class AsyncWebhooks(AsyncAPIResource):
         endpoint_id: str,
         *,
         previous_secret_ttl_seconds: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> RotateWebhookEndpointSecretResponse:
         """Rotate a webhook endpoint's signing secret.
 
         Args:
             endpoint_id: The endpoint identifier.
             previous_secret_ttl_seconds: Seconds to keep the old secret valid.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The new signing secret.
@@ -413,6 +495,7 @@ class AsyncWebhooks(AsyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/rotate-secret",
             cast_to=RotateWebhookEndpointSecretResponse,
             body=body or None,
+            timeout=timeout,
         )
 
     async def set_endpoint_secret(
@@ -421,6 +504,7 @@ class AsyncWebhooks(AsyncAPIResource):
         *,
         secret: str,
         previous_secret_ttl_seconds: int | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SetWebhookEndpointSecretResponse:
         """Set a webhook endpoint's signing secret.
 
@@ -428,6 +512,7 @@ class AsyncWebhooks(AsyncAPIResource):
             endpoint_id: The endpoint identifier.
             secret: The new signing secret.
             previous_secret_ttl_seconds: Seconds to keep the old secret valid.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated secret response.
@@ -440,6 +525,7 @@ class AsyncWebhooks(AsyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/secret",
             cast_to=SetWebhookEndpointSecretResponse,
             body=body,
+            timeout=timeout,
         )
 
     async def create_waiter(
@@ -447,12 +533,14 @@ class AsyncWebhooks(AsyncAPIResource):
         endpoint_id: str,
         *,
         body: CreateWebhookWaiterRequest,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWebhookWaiterResponse:
         """Create a webhook waiter on an endpoint.
 
         Args:
             endpoint_id: The endpoint identifier.
             body: The waiter creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created webhook waiter.
@@ -462,13 +550,20 @@ class AsyncWebhooks(AsyncAPIResource):
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
-    async def cancel_waiter(self, waiter_id: str) -> CancelWebhookWaiterResponse:
+    async def cancel_waiter(
+        self,
+        waiter_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CancelWebhookWaiterResponse:
         """Cancel a webhook waiter.
 
         Args:
             waiter_id: The waiter identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The cancellation response.
@@ -477,6 +572,7 @@ class AsyncWebhooks(AsyncAPIResource):
             "POST",
             f"/api/v1/webhooks/waiters/{quote(waiter_id)}/cancel",
             cast_to=CancelWebhookWaiterResponse,
+            timeout=timeout,
         )
 
     async def list_deliveries(
@@ -490,6 +586,7 @@ class AsyncWebhooks(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[WebhookDeliveryListItem]:
         """List webhook deliveries with optional filters.
 
@@ -502,6 +599,7 @@ class AsyncWebhooks(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of webhook delivery list items.
@@ -521,6 +619,7 @@ class AsyncWebhooks(AsyncAPIResource):
             "/api/v1/webhooks/deliveries",
             cast_to=ListWebhookDeliveriesResult,
             params=params or None,
+            timeout=timeout,
         )
         return AsyncCursorPage[WebhookDeliveryListItem].from_response(
             data=result.data,
@@ -537,11 +636,17 @@ class AsyncWebhooks(AsyncAPIResource):
             ),
         )
 
-    async def retrieve_delivery(self, delivery_id: str) -> WebhookDeliveryObject:
+    async def retrieve_delivery(
+        self,
+        delivery_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WebhookDeliveryObject:
         """Retrieve a webhook delivery by ID.
 
         Args:
             delivery_id: The delivery identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The webhook delivery object.
@@ -550,6 +655,7 @@ class AsyncWebhooks(AsyncAPIResource):
             "GET",
             f"/api/v1/webhooks/deliveries/{quote(delivery_id)}",
             cast_to=WebhookDeliveryObject,
+            timeout=timeout,
         )
 
     async def replay_delivery(
@@ -557,12 +663,14 @@ class AsyncWebhooks(AsyncAPIResource):
         delivery_id: str,
         *,
         target_id: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ReplayWebhookDeliveryResponse:
         """Replay a webhook delivery.
 
         Args:
             delivery_id: The delivery identifier.
             target_id: Optional target endpoint to replay to.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The replay response.
@@ -575,4 +683,5 @@ class AsyncWebhooks(AsyncAPIResource):
             f"/api/v1/webhooks/deliveries/{quote(delivery_id)}/replay",
             cast_to=ReplayWebhookDeliveryResponse,
             params=params or None,
+            timeout=timeout,
         )

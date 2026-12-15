@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._url import quote
@@ -22,6 +25,7 @@ class Tasks(SyncAPIResource):
         payload: object | None = None,
         context: object | None = None,
         options: dict[str, Any] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> TriggerTaskResponse:
         """Trigger a single task run.
 
@@ -30,6 +34,7 @@ class Tasks(SyncAPIResource):
             payload: The task payload.
             context: Additional context for the run.
             options: Trigger options (queue, concurrency, delay, etc.).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The triggered run handle with its ID.
@@ -46,6 +51,7 @@ class Tasks(SyncAPIResource):
             f"/api/v1/tasks/{quote(task_id)}/trigger",
             cast_to=TriggerTaskResponse,
             body=body,
+            timeout=timeout,
         )
 
     def batch_trigger(
@@ -53,12 +59,14 @@ class Tasks(SyncAPIResource):
         task_id: str,
         *,
         items: list[dict[str, Any]],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> BatchTriggerTaskResponse:
         """Trigger multiple runs of a single task.
 
         Args:
             task_id: The task identifier.
             items: List of trigger payloads for each run.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch trigger response with run handles.
@@ -68,17 +76,20 @@ class Tasks(SyncAPIResource):
             f"/api/v1/tasks/{quote(task_id)}/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
+            timeout=timeout,
         )
 
     def batch_trigger_multi(
         self,
         *,
         items: list[dict[str, Any]],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> BatchTriggerTaskResponse:
         """Trigger runs across multiple different tasks.
 
         Args:
             items: List of trigger payloads, each specifying a task ID.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch trigger response with run handles.
@@ -88,6 +99,7 @@ class Tasks(SyncAPIResource):
             "/api/v1/tasks/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
+            timeout=timeout,
         )
 
 
@@ -101,6 +113,7 @@ class AsyncTasks(AsyncAPIResource):
         payload: object | None = None,
         context: object | None = None,
         options: dict[str, Any] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> TriggerTaskResponse:
         """Trigger a single task run.
 
@@ -109,6 +122,7 @@ class AsyncTasks(AsyncAPIResource):
             payload: The task payload.
             context: Additional context for the run.
             options: Trigger options (queue, concurrency, delay, etc.).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The triggered run handle with its ID.
@@ -125,6 +139,7 @@ class AsyncTasks(AsyncAPIResource):
             f"/api/v1/tasks/{quote(task_id)}/trigger",
             cast_to=TriggerTaskResponse,
             body=body,
+            timeout=timeout,
         )
 
     async def batch_trigger(
@@ -132,12 +147,14 @@ class AsyncTasks(AsyncAPIResource):
         task_id: str,
         *,
         items: list[dict[str, Any]],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> BatchTriggerTaskResponse:
         """Trigger multiple runs of a single task.
 
         Args:
             task_id: The task identifier.
             items: List of trigger payloads for each run.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch trigger response with run handles.
@@ -147,17 +164,20 @@ class AsyncTasks(AsyncAPIResource):
             f"/api/v1/tasks/{quote(task_id)}/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
+            timeout=timeout,
         )
 
     async def batch_trigger_multi(
         self,
         *,
         items: list[dict[str, Any]],
+        timeout: float | httpx2.Timeout | None = None,
     ) -> BatchTriggerTaskResponse:
         """Trigger runs across multiple different tasks.
 
         Args:
             items: List of trigger payloads, each specifying a task ID.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The batch trigger response with run handles.
@@ -167,4 +187,5 @@ class AsyncTasks(AsyncAPIResource):
             "/api/v1/tasks/batch",
             cast_to=BatchTriggerTaskResponse,
             body={"items": items},
+            timeout=timeout,
         )
