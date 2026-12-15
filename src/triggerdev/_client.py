@@ -9,6 +9,7 @@ from triggerdev._base_client import BaseClient
 from triggerdev.resources.batches import Batches
 from triggerdev.resources.bulk_actions import BulkActions
 from triggerdev.resources.concurrency_limits import ConcurrencyLimits
+from triggerdev.resources.dashboards import Dashboards
 from triggerdev.resources.deployments import Deployments
 from triggerdev.resources.envvars import Envvars
 from triggerdev.resources.errors import Errors
@@ -61,6 +62,11 @@ class Client(BaseClient):
     def concurrency_limits(self) -> ConcurrencyLimits:
         """Access the concurrency limits resource."""
         return ConcurrencyLimits(self)
+
+    @cached_property
+    def dashboards(self) -> Dashboards:
+        """Access the dashboards resource."""
+        return Dashboards(self)
 
     @cached_property
     def deployments(self) -> Deployments:
