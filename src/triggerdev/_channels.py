@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from contextlib import asynccontextmanager, contextmanager, suppress
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import httpx2
 
@@ -26,6 +26,13 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Generator, Iterator
 
 logger = logging.getLogger(__name__)
+
+
+class SendResult(TypedDict):
+    """Typed result from a channel send operation."""
+
+    ok: bool
+    seq: int
 
 
 class ChannelClient:
@@ -61,7 +68,7 @@ class ChannelClient:
         record: dict[str, Any],
         *,
         part_id: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> SendResult:
         """Append a record to the session's input channel."""
         extra: dict[str, str] = {"content-type": "application/json"}
         if part_id is not None:
@@ -73,7 +80,7 @@ class ChannelClient:
             headers=self._headers(extra),
         )
         self._raise_for_status(response)
-        result: dict[str, Any] = response.json()
+        result: SendResult = response.json()
         return result
 
     @contextmanager
@@ -192,7 +199,7 @@ class AsyncChannelClient:
         record: dict[str, Any],
         *,
         part_id: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> SendResult:
         """Append a record to the session's input channel."""
         extra: dict[str, str] = {"content-type": "application/json"}
         if part_id is not None:
@@ -204,7 +211,7 @@ class AsyncChannelClient:
             headers=self._headers(extra),
         )
         self._raise_for_status(response)
-        result: dict[str, Any] = response.json()
+        result: SendResult = response.json()
         return result
 
     async def read(
