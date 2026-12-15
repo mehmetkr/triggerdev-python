@@ -6,6 +6,7 @@ from triggerdev.resources.concurrency_limits import AsyncConcurrencyLimits, Conc
 from triggerdev.resources.deployments import AsyncDeployments, Deployments
 from triggerdev.resources.envvars import AsyncEnvvars, Envvars
 from triggerdev.resources.errors import AsyncErrors, Errors
+from triggerdev.resources.query import AsyncQuery, Query
 from triggerdev.resources.queues import AsyncQueues, Queues
 from triggerdev.resources.runs import AsyncRuns, Runs
 from triggerdev.resources.schedules import AsyncSchedules, Schedules
@@ -21,6 +22,7 @@ __all__ = [
     "AsyncDeployments",
     "AsyncEnvvars",
     "AsyncErrors",
+    "AsyncQuery",
     "AsyncQueues",
     "AsyncRuns",
     "AsyncSchedules",
@@ -34,6 +36,7 @@ __all__ = [
     "Deployments",
     "Envvars",
     "Errors",
+    "Query",
     "Queues",
     "Runs",
     "Schedules",
