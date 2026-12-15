@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -76,6 +79,7 @@ class Errors(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[ErrorListItem]:
         """List error groups with optional filters.
 
@@ -90,6 +94,7 @@ class Errors(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of error list items.
@@ -111,6 +116,7 @@ class Errors(SyncAPIResource):
             "/api/v1/errors",
             cast_to=ListErrorsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncCursorPage[ErrorListItem].from_response(
@@ -130,11 +136,17 @@ class Errors(SyncAPIResource):
             ),
         )
 
-    def retrieve(self, error_id: str) -> ErrorObject:
+    def retrieve(
+        self,
+        error_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ErrorObject:
         """Retrieve an error group by ID.
 
         Args:
             error_id: The error group identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The error object.
@@ -143,6 +155,7 @@ class Errors(SyncAPIResource):
             "GET",
             f"/api/v1/errors/{quote(error_id)}",
             cast_to=ErrorObject,
+            timeout=timeout,
         )
 
     def resolve(
@@ -150,12 +163,14 @@ class Errors(SyncAPIResource):
         error_id: str,
         *,
         body: ResolveErrorBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ErrorObject:
         """Mark an error group as resolved.
 
         Args:
             error_id: The error group identifier.
             body: Optional resolve request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -165,6 +180,7 @@ class Errors(SyncAPIResource):
             f"/api/v1/errors/{quote(error_id)}/resolve",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
+            timeout=timeout,
         )
 
     def ignore(
@@ -172,12 +188,14 @@ class Errors(SyncAPIResource):
         error_id: str,
         *,
         body: IgnoreErrorBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ErrorObject:
         """Mark an error group as ignored.
 
         Args:
             error_id: The error group identifier.
             body: Optional ignore request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -187,13 +205,20 @@ class Errors(SyncAPIResource):
             f"/api/v1/errors/{quote(error_id)}/ignore",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
+            timeout=timeout,
         )
 
-    def unresolve(self, error_id: str) -> ErrorObject:
+    def unresolve(
+        self,
+        error_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ErrorObject:
         """Mark a resolved error group as unresolved.
 
         Args:
             error_id: The error group identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -202,6 +227,7 @@ class Errors(SyncAPIResource):
             "POST",
             f"/api/v1/errors/{quote(error_id)}/unresolve",
             cast_to=ErrorObject,
+            timeout=timeout,
         )
 
 
@@ -221,6 +247,7 @@ class AsyncErrors(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[ErrorListItem]:
         """List error groups with optional filters.
 
@@ -235,6 +262,7 @@ class AsyncErrors(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of error list items.
@@ -256,6 +284,7 @@ class AsyncErrors(AsyncAPIResource):
             "/api/v1/errors",
             cast_to=ListErrorsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncCursorPage[ErrorListItem].from_response(
@@ -275,11 +304,17 @@ class AsyncErrors(AsyncAPIResource):
             ),
         )
 
-    async def retrieve(self, error_id: str) -> ErrorObject:
+    async def retrieve(
+        self,
+        error_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ErrorObject:
         """Retrieve an error group by ID.
 
         Args:
             error_id: The error group identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The error object.
@@ -288,6 +323,7 @@ class AsyncErrors(AsyncAPIResource):
             "GET",
             f"/api/v1/errors/{quote(error_id)}",
             cast_to=ErrorObject,
+            timeout=timeout,
         )
 
     async def resolve(
@@ -295,12 +331,14 @@ class AsyncErrors(AsyncAPIResource):
         error_id: str,
         *,
         body: ResolveErrorBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ErrorObject:
         """Mark an error group as resolved.
 
         Args:
             error_id: The error group identifier.
             body: Optional resolve request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -310,6 +348,7 @@ class AsyncErrors(AsyncAPIResource):
             f"/api/v1/errors/{quote(error_id)}/resolve",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
+            timeout=timeout,
         )
 
     async def ignore(
@@ -317,12 +356,14 @@ class AsyncErrors(AsyncAPIResource):
         error_id: str,
         *,
         body: IgnoreErrorBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ErrorObject:
         """Mark an error group as ignored.
 
         Args:
             error_id: The error group identifier.
             body: Optional ignore request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -332,13 +373,20 @@ class AsyncErrors(AsyncAPIResource):
             f"/api/v1/errors/{quote(error_id)}/ignore",
             cast_to=ErrorObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else {},
+            timeout=timeout,
         )
 
-    async def unresolve(self, error_id: str) -> ErrorObject:
+    async def unresolve(
+        self,
+        error_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> ErrorObject:
         """Mark a resolved error group as unresolved.
 
         Args:
             error_id: The error group identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated error object.
@@ -347,4 +395,5 @@ class AsyncErrors(AsyncAPIResource):
             "POST",
             f"/api/v1/errors/{quote(error_id)}/unresolve",
             cast_to=ErrorObject,
+            timeout=timeout,
         )

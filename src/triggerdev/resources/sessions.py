@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -71,11 +74,13 @@ class Sessions(SyncAPIResource):
         self,
         *,
         body: CreateSessionRequestBody,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreatedSessionResponseBody:
         """Create a new session.
 
         Args:
             body: The session creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created session response.
@@ -85,6 +90,7 @@ class Sessions(SyncAPIResource):
             "/api/v1/sessions",
             cast_to=CreatedSessionResponseBody,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
     def list(
@@ -101,6 +107,7 @@ class Sessions(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[SessionObject]:
         """List sessions with optional filters.
 
@@ -116,6 +123,7 @@ class Sessions(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of session objects.
@@ -138,6 +146,7 @@ class Sessions(SyncAPIResource):
             "/api/v1/sessions",
             cast_to=ListSessionsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return SyncCursorPage[SessionObject].from_response(
@@ -158,11 +167,17 @@ class Sessions(SyncAPIResource):
             ),
         )
 
-    def retrieve(self, session_id: str) -> SessionObject:
+    def retrieve(
+        self,
+        session_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> SessionObject:
         """Retrieve a session by ID.
 
         Args:
             session_id: The session identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The session object.
@@ -171,6 +186,7 @@ class Sessions(SyncAPIResource):
             "GET",
             f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
+            timeout=timeout,
         )
 
     def update(
@@ -178,12 +194,14 @@ class Sessions(SyncAPIResource):
         session_id: str,
         *,
         body: UpdateSessionRequestBody,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SessionObject:
         """Update a session.
 
         Args:
             session_id: The session identifier.
             body: The session update request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated session object.
@@ -193,6 +211,7 @@ class Sessions(SyncAPIResource):
             f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
     def close(
@@ -200,12 +219,14 @@ class Sessions(SyncAPIResource):
         session_id: str,
         *,
         body: CloseSessionRequestBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SessionObject:
         """Close a session.
 
         Args:
             session_id: The session identifier.
             body: Optional close request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The closed session object.
@@ -215,6 +236,7 @@ class Sessions(SyncAPIResource):
             f"/api/v1/sessions/{quote(session_id)}/close",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )
 
 
@@ -225,11 +247,13 @@ class AsyncSessions(AsyncAPIResource):
         self,
         *,
         body: CreateSessionRequestBody,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreatedSessionResponseBody:
         """Create a new session.
 
         Args:
             body: The session creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created session response.
@@ -239,6 +263,7 @@ class AsyncSessions(AsyncAPIResource):
             "/api/v1/sessions",
             cast_to=CreatedSessionResponseBody,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
     async def list(
@@ -255,6 +280,7 @@ class AsyncSessions(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[SessionObject]:
         """List sessions with optional filters.
 
@@ -270,6 +296,7 @@ class AsyncSessions(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of session objects.
@@ -292,6 +319,7 @@ class AsyncSessions(AsyncAPIResource):
             "/api/v1/sessions",
             cast_to=ListSessionsResult,
             params=params or None,
+            timeout=timeout,
         )
         pagination = result.pagination
         return AsyncCursorPage[SessionObject].from_response(
@@ -312,11 +340,17 @@ class AsyncSessions(AsyncAPIResource):
             ),
         )
 
-    async def retrieve(self, session_id: str) -> SessionObject:
+    async def retrieve(
+        self,
+        session_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> SessionObject:
         """Retrieve a session by ID.
 
         Args:
             session_id: The session identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The session object.
@@ -325,6 +359,7 @@ class AsyncSessions(AsyncAPIResource):
             "GET",
             f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
+            timeout=timeout,
         )
 
     async def update(
@@ -332,12 +367,14 @@ class AsyncSessions(AsyncAPIResource):
         session_id: str,
         *,
         body: UpdateSessionRequestBody,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SessionObject:
         """Update a session.
 
         Args:
             session_id: The session identifier.
             body: The session update request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The updated session object.
@@ -347,6 +384,7 @@ class AsyncSessions(AsyncAPIResource):
             f"/api/v1/sessions/{quote(session_id)}",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True),
+            timeout=timeout,
         )
 
     async def close(
@@ -354,12 +392,14 @@ class AsyncSessions(AsyncAPIResource):
         session_id: str,
         *,
         body: CloseSessionRequestBody | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SessionObject:
         """Close a session.
 
         Args:
             session_id: The session identifier.
             body: Optional close request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The closed session object.
@@ -369,4 +409,5 @@ class AsyncSessions(AsyncAPIResource):
             f"/api/v1/sessions/{quote(session_id)}/close",
             cast_to=SessionObject,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )

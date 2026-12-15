@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from pydantic import TypeAdapter
 
@@ -27,6 +30,7 @@ class Query(SyncAPIResource):
         from_date: str | None = None,
         to_date: str | None = None,
         response_format: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ExecuteQueryResponse:
         """Execute a TRQL query.
 
@@ -37,6 +41,7 @@ class Query(SyncAPIResource):
             from_date: Start of time range as ISO 8601 timestamp. Must be used with to_date.
             to_date: End of time range as ISO 8601 timestamp. Must be used with from_date.
             response_format: Response format ("json" or "csv").
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The query result, either JSON or CSV format.
@@ -57,11 +62,19 @@ class Query(SyncAPIResource):
             "/api/v1/query",
             cast_to=RAW,
             body=body,
+            timeout=timeout,
         )
         return _EXECUTE_ADAPTER.validate_python(data)
 
-    def schema(self) -> QuerySchemaResponse:
+    def schema(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> QuerySchemaResponse:
         """Get the TRQL query schema.
+
+        Args:
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The schema with available tables, columns, and types.
@@ -70,6 +83,7 @@ class Query(SyncAPIResource):
             "GET",
             "/api/v1/query/schema",
             cast_to=QuerySchemaResponse,
+            timeout=timeout,
         )
 
 
@@ -85,6 +99,7 @@ class AsyncQuery(AsyncAPIResource):
         from_date: str | None = None,
         to_date: str | None = None,
         response_format: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> ExecuteQueryResponse:
         """Execute a TRQL query.
 
@@ -95,6 +110,7 @@ class AsyncQuery(AsyncAPIResource):
             from_date: Start of time range as ISO 8601 timestamp. Must be used with to_date.
             to_date: End of time range as ISO 8601 timestamp. Must be used with from_date.
             response_format: Response format ("json" or "csv").
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The query result, either JSON or CSV format.
@@ -115,11 +131,19 @@ class AsyncQuery(AsyncAPIResource):
             "/api/v1/query",
             cast_to=RAW,
             body=body,
+            timeout=timeout,
         )
         return _EXECUTE_ADAPTER.validate_python(data)
 
-    async def schema(self) -> QuerySchemaResponse:
+    async def schema(
+        self,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> QuerySchemaResponse:
         """Get the TRQL query schema.
+
+        Args:
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The schema with available tables, columns, and types.
@@ -128,4 +152,5 @@ class AsyncQuery(AsyncAPIResource):
             "GET",
             "/api/v1/query/schema",
             cast_to=QuerySchemaResponse,
+            timeout=timeout,
         )

@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any, Literal
 if TYPE_CHECKING:
     import builtins
 
+    import httpx2
+
 from triggerdev._base_client import RAW, AsyncAPIResource, SyncAPIResource
 from triggerdev._url import quote
 from triggerdev.types.envvars import EnvVar, EnvVarValue, SucceedResponse
@@ -21,12 +23,15 @@ class Envvars(SyncAPIResource):
         self,
         project_ref: str,
         env: Environment,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> builtins.list[EnvVar]:
         """List all environment variables for a project and environment.
 
         Args:
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A list of environment variables.
@@ -35,6 +40,7 @@ class Envvars(SyncAPIResource):
             "GET",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}",
             cast_to=RAW,
+            timeout=timeout,
         )
         return [EnvVar.model_validate(item) for item in data]
 
@@ -45,6 +51,7 @@ class Envvars(SyncAPIResource):
         *,
         name: str,
         value: str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Create an environment variable.
 
@@ -53,6 +60,7 @@ class Envvars(SyncAPIResource):
             env: The environment (dev, staging, or prod).
             name: The variable name.
             value: The variable value.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -62,6 +70,7 @@ class Envvars(SyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}",
             cast_to=SucceedResponse,
             body={"name": name, "value": value},
+            timeout=timeout,
         )
 
     def upload(
@@ -71,6 +80,7 @@ class Envvars(SyncAPIResource):
         *,
         variables: builtins.list[EnvVar],
         override: bool | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Upload multiple environment variables.
 
@@ -79,6 +89,7 @@ class Envvars(SyncAPIResource):
             env: The environment (dev, staging, or prod).
             variables: The variables to upload.
             override: Whether to override existing variables (default false).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -93,6 +104,7 @@ class Envvars(SyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/import",
             cast_to=SucceedResponse,
             body=body,
+            timeout=timeout,
         )
 
     def retrieve(
@@ -100,6 +112,8 @@ class Envvars(SyncAPIResource):
         project_ref: str,
         env: Environment,
         name: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> EnvVarValue:
         """Retrieve an environment variable's value.
 
@@ -107,6 +121,7 @@ class Envvars(SyncAPIResource):
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
             name: The variable name.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The variable's value.
@@ -115,6 +130,7 @@ class Envvars(SyncAPIResource):
             "GET",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=EnvVarValue,
+            timeout=timeout,
         )
 
     def delete(
@@ -122,6 +138,8 @@ class Envvars(SyncAPIResource):
         project_ref: str,
         env: Environment,
         name: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Delete an environment variable.
 
@@ -129,6 +147,7 @@ class Envvars(SyncAPIResource):
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
             name: The variable name.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -137,6 +156,7 @@ class Envvars(SyncAPIResource):
             "DELETE",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=SucceedResponse,
+            timeout=timeout,
         )
 
     def update(
@@ -146,6 +166,7 @@ class Envvars(SyncAPIResource):
         name: str,
         *,
         value: str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Update an environment variable's value.
 
@@ -154,6 +175,7 @@ class Envvars(SyncAPIResource):
             env: The environment (dev, staging, or prod).
             name: The variable name.
             value: The new value.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -163,6 +185,7 @@ class Envvars(SyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=SucceedResponse,
             body={"value": value},
+            timeout=timeout,
         )
 
 
@@ -173,12 +196,15 @@ class AsyncEnvvars(AsyncAPIResource):
         self,
         project_ref: str,
         env: Environment,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> builtins.list[EnvVar]:
         """List all environment variables for a project and environment.
 
         Args:
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A list of environment variables.
@@ -187,6 +213,7 @@ class AsyncEnvvars(AsyncAPIResource):
             "GET",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}",
             cast_to=RAW,
+            timeout=timeout,
         )
         return [EnvVar.model_validate(item) for item in data]
 
@@ -197,6 +224,7 @@ class AsyncEnvvars(AsyncAPIResource):
         *,
         name: str,
         value: str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Create an environment variable.
 
@@ -205,6 +233,7 @@ class AsyncEnvvars(AsyncAPIResource):
             env: The environment (dev, staging, or prod).
             name: The variable name.
             value: The variable value.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -214,6 +243,7 @@ class AsyncEnvvars(AsyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}",
             cast_to=SucceedResponse,
             body={"name": name, "value": value},
+            timeout=timeout,
         )
 
     async def upload(
@@ -223,6 +253,7 @@ class AsyncEnvvars(AsyncAPIResource):
         *,
         variables: builtins.list[EnvVar],
         override: bool | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Upload multiple environment variables.
 
@@ -231,6 +262,7 @@ class AsyncEnvvars(AsyncAPIResource):
             env: The environment (dev, staging, or prod).
             variables: The variables to upload.
             override: Whether to override existing variables (default false).
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -245,6 +277,7 @@ class AsyncEnvvars(AsyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/import",
             cast_to=SucceedResponse,
             body=body,
+            timeout=timeout,
         )
 
     async def retrieve(
@@ -252,6 +285,8 @@ class AsyncEnvvars(AsyncAPIResource):
         project_ref: str,
         env: Environment,
         name: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> EnvVarValue:
         """Retrieve an environment variable's value.
 
@@ -259,6 +294,7 @@ class AsyncEnvvars(AsyncAPIResource):
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
             name: The variable name.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The variable's value.
@@ -267,6 +303,7 @@ class AsyncEnvvars(AsyncAPIResource):
             "GET",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=EnvVarValue,
+            timeout=timeout,
         )
 
     async def delete(
@@ -274,6 +311,8 @@ class AsyncEnvvars(AsyncAPIResource):
         project_ref: str,
         env: Environment,
         name: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Delete an environment variable.
 
@@ -281,6 +320,7 @@ class AsyncEnvvars(AsyncAPIResource):
             project_ref: The project reference (starts with proj_).
             env: The environment (dev, staging, or prod).
             name: The variable name.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -289,6 +329,7 @@ class AsyncEnvvars(AsyncAPIResource):
             "DELETE",
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=SucceedResponse,
+            timeout=timeout,
         )
 
     async def update(
@@ -298,6 +339,7 @@ class AsyncEnvvars(AsyncAPIResource):
         name: str,
         *,
         value: str,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SucceedResponse:
         """Update an environment variable's value.
 
@@ -306,6 +348,7 @@ class AsyncEnvvars(AsyncAPIResource):
             env: The environment (dev, staging, or prod).
             name: The variable name.
             value: The new value.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A success response.
@@ -315,4 +358,5 @@ class AsyncEnvvars(AsyncAPIResource):
             f"/api/v1/projects/{quote(project_ref)}/envvars/{quote(env)}/{quote(name)}",
             cast_to=SucceedResponse,
             body={"value": value},
+            timeout=timeout,
         )

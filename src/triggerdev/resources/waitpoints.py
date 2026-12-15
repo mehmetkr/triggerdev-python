@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import httpx2
 
 from triggerdev._base_client import AsyncAPIResource, SyncAPIResource
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
@@ -65,11 +68,13 @@ class Waitpoints(SyncAPIResource):
         self,
         *,
         body: CreateWaitpointTokenRequest | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWaitpointTokenResponse:
         """Create a waitpoint token.
 
         Args:
             body: Optional token creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created waitpoint token response.
@@ -79,6 +84,7 @@ class Waitpoints(SyncAPIResource):
             "/api/v1/waitpoints/tokens",
             cast_to=CreateWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )
 
     def list_tokens(
@@ -93,6 +99,7 @@ class Waitpoints(SyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> SyncCursorPage[WaitpointTokenObject]:
         """List waitpoint tokens with optional filters.
 
@@ -106,6 +113,7 @@ class Waitpoints(SyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of waitpoint token objects.
@@ -126,6 +134,7 @@ class Waitpoints(SyncAPIResource):
             "/api/v1/waitpoints/tokens",
             cast_to=ListWaitpointTokensResult,
             params=params or None,
+            timeout=timeout,
         )
         return SyncCursorPage[WaitpointTokenObject].from_response(
             data=result.data,
@@ -149,6 +158,7 @@ class Waitpoints(SyncAPIResource):
         callback_hash: str,
         *,
         body: dict[str, Any] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token via its callback URL.
 
@@ -156,6 +166,7 @@ class Waitpoints(SyncAPIResource):
             waitpoint_id: The waitpoint token identifier.
             callback_hash: The callback authentication hash.
             body: Optional payload to pass to the waitpoint.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The completion response.
@@ -166,6 +177,7 @@ class Waitpoints(SyncAPIResource):
             cast_to=CompleteWaitpointTokenResponse,
             body=body,
             auth_required=False,
+            timeout=timeout,
         )
 
     def complete_token(
@@ -173,12 +185,14 @@ class Waitpoints(SyncAPIResource):
         waitpoint_id: str,
         *,
         body: CompleteWaitpointTokenRequest | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token.
 
         Args:
             waitpoint_id: The waitpoint token identifier.
             body: Optional completion request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The completion response.
@@ -188,13 +202,20 @@ class Waitpoints(SyncAPIResource):
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )
 
-    def retrieve_token(self, waitpoint_id: str) -> WaitpointTokenObject:
+    def retrieve_token(
+        self,
+        waitpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WaitpointTokenObject:
         """Retrieve a waitpoint token by ID.
 
         Args:
             waitpoint_id: The waitpoint token identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The waitpoint token object.
@@ -203,6 +224,7 @@ class Waitpoints(SyncAPIResource):
             "GET",
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}",
             cast_to=WaitpointTokenObject,
+            timeout=timeout,
         )
 
 
@@ -213,11 +235,13 @@ class AsyncWaitpoints(AsyncAPIResource):
         self,
         *,
         body: CreateWaitpointTokenRequest | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWaitpointTokenResponse:
         """Create a waitpoint token.
 
         Args:
             body: Optional token creation request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The created waitpoint token response.
@@ -227,6 +251,7 @@ class AsyncWaitpoints(AsyncAPIResource):
             "/api/v1/waitpoints/tokens",
             cast_to=CreateWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )
 
     async def list_tokens(
@@ -241,6 +266,7 @@ class AsyncWaitpoints(AsyncAPIResource):
         page_size: int | None = None,
         cursor_after: str | None = None,
         cursor_before: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> AsyncCursorPage[WaitpointTokenObject]:
         """List waitpoint tokens with optional filters.
 
@@ -254,6 +280,7 @@ class AsyncWaitpoints(AsyncAPIResource):
             page_size: Number of items per page.
             cursor_after: Cursor for the next page.
             cursor_before: Cursor for the previous page.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             A page of waitpoint token objects.
@@ -274,6 +301,7 @@ class AsyncWaitpoints(AsyncAPIResource):
             "/api/v1/waitpoints/tokens",
             cast_to=ListWaitpointTokensResult,
             params=params or None,
+            timeout=timeout,
         )
         return AsyncCursorPage[WaitpointTokenObject].from_response(
             data=result.data,
@@ -297,6 +325,7 @@ class AsyncWaitpoints(AsyncAPIResource):
         callback_hash: str,
         *,
         body: dict[str, Any] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token via its callback URL.
 
@@ -304,6 +333,7 @@ class AsyncWaitpoints(AsyncAPIResource):
             waitpoint_id: The waitpoint token identifier.
             callback_hash: The callback authentication hash.
             body: Optional payload to pass to the waitpoint.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The completion response.
@@ -314,6 +344,7 @@ class AsyncWaitpoints(AsyncAPIResource):
             cast_to=CompleteWaitpointTokenResponse,
             body=body,
             auth_required=False,
+            timeout=timeout,
         )
 
     async def complete_token(
@@ -321,12 +352,14 @@ class AsyncWaitpoints(AsyncAPIResource):
         waitpoint_id: str,
         *,
         body: CompleteWaitpointTokenRequest | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token.
 
         Args:
             waitpoint_id: The waitpoint token identifier.
             body: Optional completion request body.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The completion response.
@@ -336,13 +369,20 @@ class AsyncWaitpoints(AsyncAPIResource):
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
             body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            timeout=timeout,
         )
 
-    async def retrieve_token(self, waitpoint_id: str) -> WaitpointTokenObject:
+    async def retrieve_token(
+        self,
+        waitpoint_id: str,
+        *,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> WaitpointTokenObject:
         """Retrieve a waitpoint token by ID.
 
         Args:
             waitpoint_id: The waitpoint token identifier.
+            timeout: Override the client-level timeout for this request.
 
         Returns:
             The waitpoint token object.
@@ -351,4 +391,5 @@ class AsyncWaitpoints(AsyncAPIResource):
             "GET",
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}",
             cast_to=WaitpointTokenObject,
+            timeout=timeout,
         )
