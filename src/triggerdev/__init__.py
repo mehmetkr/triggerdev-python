@@ -29,6 +29,7 @@ from triggerdev._pagination import (
     SyncCursorPage,
     SyncOffsetPage,
 )
+from triggerdev._protocols import AsyncTriggerDevClient, SyncTriggerDevClient
 from triggerdev._timeout import Timeout
 from triggerdev._version import __version__
 
@@ -40,6 +41,7 @@ __all__ = [
     "AsyncClient",
     "AsyncCursorPage",
     "AsyncOffsetPage",
+    "AsyncTriggerDevClient",
     "AuthenticationError",
     "BadRequestError",
     "Client",
@@ -56,6 +58,7 @@ __all__ = [
     "StreamingError",
     "SyncCursorPage",
     "SyncOffsetPage",
+    "SyncTriggerDevClient",
     "Timeout",
     "TriggerDevError",
     "UnprocessableEntityError",
