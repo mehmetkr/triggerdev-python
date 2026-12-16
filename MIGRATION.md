@@ -3,6 +3,27 @@
 This guide documents breaking changes between versions and how to update your
 code.
 
+## 0.3.0 to 1.0.0
+
+No breaking changes. This release marks the public API as stable:
+
+- 6 new resource domains (concurrency limits, dashboards, deployments, environment variables, queues, query) bringing total coverage to 85 operations across 15 domains
+- Per-request timeout override on all methods
+- SSE auto-reconnect via `read_with_reconnect()`
+- Protocol classes and `SendResult` TypedDict for structural typing
+- `ChannelClient` and `AsyncChannelClient` are now importable directly from `triggerdev`
+
+If you were importing `ChannelClient` from the private `triggerdev._channels`
+module, update to the public import:
+
+```python
+# Before
+from triggerdev._channels import ChannelClient
+
+# After
+from triggerdev import ChannelClient
+```
+
 ## 0.2.0 to 0.3.0
 
 No breaking changes. New features only:
