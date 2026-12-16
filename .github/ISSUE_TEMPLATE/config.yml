@@ -3,3 +3,6 @@ contact_links:
   - name: Trigger.dev documentation
     url: https://trigger.dev/docs
     about: For questions about the Trigger.dev platform or API, check the official documentation.
+  - name: Contributing guide
+    url: https://github.com/mehmetkr/triggerdev-python/blob/main/CONTRIBUTING.md
+    about: Read the contributing guide before opening a pull request.
