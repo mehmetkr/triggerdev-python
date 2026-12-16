@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/mehmetkr/triggerdev-python/blob/main/LICENSE)
 
-The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic v2 models generated from the OpenAPI spec, covering 54 operations across 9 resource domains with both sync and async clients. Includes AI agent tool definitions with adapters for OpenAI, Anthropic, and LangChain.
+The first fully typed Python SDK for the [Trigger.dev](https://trigger.dev) management API. Built with Pydantic v2 models generated from the OpenAPI spec, covering 85 operations across 15 resource domains with both sync and async clients. Includes AI agent tool definitions with adapters for OpenAI, Anthropic, and LangChain.
 
 ## Installation
 
@@ -265,8 +265,14 @@ client = Client(max_retries=5)  # default is 2
 | Webhooks | 11 | list/retrieve/enable/disable endpoints, rotate/set secrets, create/cancel waiters, list/retrieve/replay deliveries |
 | Bulk Actions | 4 | list, create, retrieve, abort |
 | Errors | 5 | list, retrieve, resolve, ignore, unresolve |
+| Concurrency Limits | 5 | list, retrieve, override, pause, reset |
+| Dashboards | 9 | list, create, retrieve, update, replace, delete, add_widget, update_widget, delete_widget |
+| Deployments | 4 | list, retrieve, latest, promote |
+| Environment Variables | 6 | list, create, upload, retrieve, delete, update |
+| Queues | 5 | list, retrieve, pause, override_concurrency, reset_concurrency |
+| Query | 2 | execute, schema |
 
-**Total: 54 operations** across 9 resource domains (Tiers 1 and 2 of the Trigger.dev management API).
+**Total: 85 operations** across 15 resource domains (full coverage of the Trigger.dev management API).
 
 ## Requirements
 
