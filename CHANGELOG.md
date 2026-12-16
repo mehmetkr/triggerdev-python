@@ -5,6 +5,37 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+### Added
+
+- Tier 3 Pydantic v2 models across 6 domains: queues (8 types), concurrency limits (12 types), deployments (9 types), environment variables (5 types), query execution (9 types, first discriminated union), dashboards (20 types, 4-variant display discriminated union)
+- **Queues** resource client: list, retrieve, pause, override_concurrency, reset_concurrency
+- **Concurrency Limits** resource client: list, retrieve, override, pause, reset
+- **Deployments** resource client: list, retrieve, latest, promote
+- **Environment Variables** resource client: list, create, upload, retrieve, delete, update
+- **Query** resource client: execute, schema
+- **Dashboards** resource client: list, create, retrieve, update, replace, delete, add_widget, update_widget, delete_widget
+- Per-request timeout override on all 170 public methods via `timeout` parameter
+- `Timeout` class re-exported from the package for granular connect/read/write/pool configuration
+- `read_with_reconnect()` on `ChannelClient` and `AsyncChannelClient` for automatic SSE reconnection with exponential backoff and `Last-Event-ID` resume
+- `SyncTriggerDevClient` and `AsyncTriggerDevClient` runtime-checkable Protocol classes for structural typing
+- `SendResult` TypedDict for typed channel send responses
+- `ChannelClient` and `AsyncChannelClient` re-exported from the package (previously required private `_channels` import)
+- 35 `assert_type` tests verified by pyright in CI
+- Full contributing guide with contributor workflow (`CONTRIBUTING.md`)
+- `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1)
+- Refined pull request and issue templates
+- `VERSIONING.md` with semver policy, Python version support matrix, and deprecation policy
+- `MIGRATION.md` with version migration guide
+- 7 runnable example scripts: basic usage, async usage, pagination, error handling, streaming, timeout configuration, AI agent tools
+- API reference pages for all 15 resource domains and 16 type modules (37 pages total)
+
+### Changed
+
+- API coverage expanded from 54 to 85 operations across 15 resource domains (full Trigger.dev management API coverage)
+- Documentation site expanded from 25 to 37 pages
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
@@ -71,7 +102,8 @@ Initial release of the Trigger.dev Python SDK.
 - 101 unit tests across client, exceptions, and all resource endpoints
 - `py.typed` marker for PEP 561 compliance
 
-[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mehmetkr/triggerdev-python/releases/tag/v0.1.0
