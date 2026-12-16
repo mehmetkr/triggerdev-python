@@ -71,6 +71,7 @@ body:
     id: library-version
     attributes:
       label: Library version
-      placeholder: e.g., 0.1.0
+      description: "Run: python -c \"import triggerdev; print(triggerdev.__version__)\""
+      placeholder: e.g., 0.3.0
     validations:
       required: true
