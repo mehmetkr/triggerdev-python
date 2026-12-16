@@ -1,6 +1,7 @@
 """The first fully typed Python SDK for the Trigger.dev management API."""
 
 from triggerdev._async_client import AsyncClient
+from triggerdev._channels import AsyncChannelClient, ChannelClient
 from triggerdev._client import Client
 from triggerdev._exceptions import (
     APIConnectionError,
@@ -38,12 +39,14 @@ __all__ = [
     "APIError",
     "APIStatusError",
     "APITimeoutError",
+    "AsyncChannelClient",
     "AsyncClient",
     "AsyncCursorPage",
     "AsyncOffsetPage",
     "AsyncTriggerDevClient",
     "AuthenticationError",
     "BadRequestError",
+    "ChannelClient",
     "Client",
     "ConflictError",
     "ContentTooLargeError",

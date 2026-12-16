@@ -42,10 +42,17 @@ async with AsyncClient(api_key="tr_dev_...") as client:
         print(run.id, run.status)
 ```
 
+## Guides
+
+- [Versioning and Python support](https://github.com/mehmetkr/triggerdev-python/blob/main/VERSIONING.md)
+- [Migration guide](https://github.com/mehmetkr/triggerdev-python/blob/main/MIGRATION.md)
+- [Examples](https://github.com/mehmetkr/triggerdev-python/tree/main/examples)
+
 ## API Reference
 
 - [Client](reference/client.md)
-- [Resources](reference/resources/runs.md)
+- [Resources](reference/resources/runs.md) (15 domains, 85 operations)
+- [AI Agent Tools](reference/tools.md)
 - [Pagination](reference/pagination.md)
 - [Streaming](reference/streaming.md)
 - [Exceptions](reference/exceptions.md)

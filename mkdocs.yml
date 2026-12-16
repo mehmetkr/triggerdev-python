@@ -69,6 +69,12 @@ nav:
         - Webhooks: reference/resources/webhooks.md
         - Bulk Actions: reference/resources/bulk_actions.md
         - Errors: reference/resources/errors.md
+        - Concurrency Limits: reference/resources/concurrency_limits.md
+        - Dashboards: reference/resources/dashboards.md
+        - Deployments: reference/resources/deployments.md
+        - Environment Variables: reference/resources/envvars.md
+        - Queues: reference/resources/queues.md
+        - Query: reference/resources/query.md
     - AI Agent Tools: reference/tools.md
     - Pagination: reference/pagination.md
     - Streaming: reference/streaming.md
@@ -83,4 +89,10 @@ nav:
         - Webhooks: reference/types/webhooks.md
         - Bulk Actions: reference/types/bulk_actions.md
         - Errors: reference/types/errors.md
+        - Concurrency Limits: reference/types/concurrency_limits.md
+        - Dashboards: reference/types/dashboards.md
+        - Deployments: reference/types/deployments.md
+        - Environment Variables: reference/types/envvars.md
+        - Queues: reference/types/queues.md
+        - Query: reference/types/query.md
         - Shared: reference/types/shared.md
