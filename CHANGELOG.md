@@ -5,6 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+### Fixed
+
+- README: clarified that automatic retries apply only to idempotent requests (GET, PUT, DELETE), not POST or PATCH
+- README: added `auto_paging_iter()` example to the "List and filter runs" section
+
+### Changed
+
+- PyPI classifier bumped from "Development Status :: 3 - Alpha" to "Development Status :: 4 - Beta"
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
@@ -102,7 +113,8 @@ Initial release of the Trigger.dev Python SDK.
 - 101 unit tests across client, exceptions, and all resource endpoints
 - `py.typed` marker for PEP 561 compliance
 
-[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.1.0...v0.2.0

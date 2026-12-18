@@ -90,6 +90,10 @@ with Client() as client:
     for run in runs.data:
         print(f"{run.id}: {run.status}")
 
+    # Auto-paginate through all results
+    for run in client.runs.list(status=["COMPLETED"]).auto_paging_iter():
+        print(f"{run.id}: {run.status}")
+
     # Retrieve a specific run
     run = client.runs.retrieve("run_1234")
     print(run.task_identifier)
@@ -246,7 +250,7 @@ with Client() as client:
         print("Rate limited, retry later")
 ```
 
-Retries are automatic for transient errors (408, 429, 5xx) with exponential backoff and jitter. Configure with `max_retries`:
+Retries are automatic for transient errors (408, 429, 5xx) on idempotent requests (GET, PUT, DELETE) with exponential backoff and jitter. POST and PATCH requests are not retried. Configure with `max_retries`:
 
 ```python
 client = Client(max_retries=5)  # default is 2
