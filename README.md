@@ -250,7 +250,7 @@ with Client() as client:
         print("Rate limited, retry later")
 ```
 
-Retries are automatic for transient errors (408, 429, 5xx) on idempotent requests (GET, PUT, DELETE) with exponential backoff and jitter. POST and PATCH requests are not retried. Configure with `max_retries`:
+Retries are automatic for transient errors (408, 429, 5xx) on idempotent requests with exponential backoff and jitter. POST and PATCH requests are not retried. Configure with `max_retries`:
 
 ```python
 client = Client(max_retries=5)  # default is 2

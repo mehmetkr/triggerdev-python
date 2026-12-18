@@ -9,7 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- README: clarified that automatic retries apply only to idempotent requests (GET, PUT, DELETE), not POST or PATCH
+- README: clarified that automatic retries apply only to idempotent requests, not POST or PATCH
 - README: added `auto_paging_iter()` example to the "List and filter runs" section
 
 ### Changed
