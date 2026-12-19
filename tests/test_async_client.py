@@ -60,6 +60,30 @@ class TestAsyncClientConstructor:
         client = AsyncClient(api_key="tr_dev_sk_test", base_url="https://custom.example.com/")
         assert client.base_url == "https://custom.example.com"
 
+    def test_base_url_from_trigger_api_url_env(self) -> None:
+        with patch.dict(os.environ, {"TRIGGER_API_URL": "https://self-hosted.example.com"}, clear=False):
+            client = AsyncClient(api_key="tr_dev_sk_test")
+        assert client.base_url == "https://self-hosted.example.com"
+
+    def test_trigger_api_url_takes_precedence_over_trigger_dev_base_url(self) -> None:
+        with patch.dict(
+            os.environ,
+            {"TRIGGER_API_URL": "https://new.example.com", "TRIGGER_DEV_BASE_URL": "https://old.example.com"},
+            clear=False,
+        ):
+            client = AsyncClient(api_key="tr_dev_sk_test")
+        assert client.base_url == "https://new.example.com"
+
+    def test_trigger_dev_base_url_still_works(self) -> None:
+        with patch.dict(os.environ, {"TRIGGER_DEV_BASE_URL": "https://legacy.example.com"}, clear=False):
+            client = AsyncClient(api_key="tr_dev_sk_test")
+        assert client.base_url == "https://legacy.example.com"
+
+    def test_base_url_param_overrides_env_vars(self) -> None:
+        with patch.dict(os.environ, {"TRIGGER_API_URL": "https://env.example.com"}, clear=False):
+            client = AsyncClient(api_key="tr_dev_sk_test", base_url="https://explicit.example.com")
+        assert client.base_url == "https://explicit.example.com"
+
     def test_default_timeout(self) -> None:
         client = AsyncClient(api_key="tr_dev_sk_test")
         assert client.timeout == httpx2.Timeout(connect=5.0, read=60.0, write=10.0, pool=10.0)

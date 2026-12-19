@@ -20,6 +20,17 @@ def is_retryable_method(method: str) -> bool:
     return method.upper() in _IDEMPOTENT_METHODS
 
 
+def is_retryable_request(method: str, status_code: int) -> bool:
+    """Return True if retrying this request is safe.
+
+    429 (rate limit) is always safe because the server rejected the request
+    before execution. Other retryable statuses require an idempotent method.
+    """
+    if status_code == 429:
+        return True
+    return is_retryable_method(method)
+
+
 def should_retry_status(status_code: int) -> bool:
     """Return True if the HTTP status code is retryable."""
     return status_code in _RETRYABLE_STATUS_CODES or status_code >= 500

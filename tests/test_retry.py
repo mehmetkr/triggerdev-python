@@ -23,6 +23,7 @@ from triggerdev._retry import (
     MAX_RETRY_DELAY,
     calculate_retry_delay,
     is_retryable_method,
+    is_retryable_request,
     should_retry_status,
 )
 
@@ -62,6 +63,33 @@ class TestIsRetryableMethod:
     def test_case_insensitive(self) -> None:
         assert is_retryable_method("get") is True
         assert is_retryable_method("post") is False
+
+
+class TestIsRetryableRequest:
+    def test_429_retryable_for_post(self) -> None:
+        assert is_retryable_request("POST", 429) is True
+
+    def test_429_retryable_for_patch(self) -> None:
+        assert is_retryable_request("PATCH", 429) is True
+
+    def test_429_retryable_for_get(self) -> None:
+        assert is_retryable_request("GET", 429) is True
+
+    def test_500_not_retryable_for_post(self) -> None:
+        assert is_retryable_request("POST", 500) is False
+
+    def test_500_retryable_for_get(self) -> None:
+        assert is_retryable_request("GET", 500) is True
+
+    def test_408_not_retryable_for_patch(self) -> None:
+        assert is_retryable_request("PATCH", 408) is False
+
+    def test_408_retryable_for_put(self) -> None:
+        assert is_retryable_request("PUT", 408) is True
+
+    def test_case_insensitive(self) -> None:
+        assert is_retryable_request("post", 429) is True
+        assert is_retryable_request("post", 500) is False
 
 
 class TestShouldRetryStatus:
@@ -454,6 +482,20 @@ class TestSyncMethodAwareRetry:
 
     @respx.mock
     @patch("triggerdev._base_client.time")
+    def test_post_retried_on_429(self, mock_time: object) -> None:
+        route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+            side_effect=[
+                httpx2.Response(429, json={"error": "rate limited"}),
+                httpx2.Response(200, json={"id": "run_1"}),
+            ]
+        )
+        with Client(api_key="sk_test") as client:
+            result = client.runs.cancel("run_1")
+        assert result.id == "run_1"
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.time")
     def test_get_retried_on_timeout(self, mock_time: object) -> None:
         route = respx.get("https://api.trigger.dev/api/v3/runs/run_1").mock(
             side_effect=[
@@ -676,6 +718,25 @@ class TestAsyncMethodAwareRetry:
             )
             async with AsyncClient(api_key="sk_test") as client:
                 await client.schedules.delete("sched_1")
+        assert route.call_count == 2
+
+    @respx.mock
+    @patch("triggerdev._base_client.asyncio")
+    async def test_post_retried_on_429(self, mock_asyncio: object) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        mock_aio = MagicMock()
+        mock_aio.sleep = AsyncMock()
+        with patch("triggerdev._base_client.asyncio", mock_aio):
+            route = respx.post("https://api.trigger.dev/api/v2/runs/run_1/cancel").mock(
+                side_effect=[
+                    httpx2.Response(429, json={"error": "rate limited"}),
+                    httpx2.Response(200, json={"id": "run_1"}),
+                ]
+            )
+            async with AsyncClient(api_key="sk_test") as client:
+                result = await client.runs.cancel("run_1")
+        assert result.id == "run_1"
         assert route.call_count == 2
 
     @respx.mock

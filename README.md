@@ -45,6 +45,22 @@ You can also pass the API key explicitly:
 client = Client(api_key="tr_dev_sk_...")
 ```
 
+### Self-hosted instances
+
+Point the SDK at your own Trigger.dev API with the `TRIGGER_API_URL` environment variable:
+
+```sh
+export TRIGGER_API_URL="https://trigger.your-company.com"
+```
+
+Or pass it directly:
+
+```python
+client = Client(base_url="https://trigger.your-company.com")
+```
+
+The resolution order is: `base_url` parameter > `TRIGGER_API_URL` env var > `TRIGGER_DEV_BASE_URL` env var > `https://api.trigger.dev`.
+
 ## Async support
 
 Every method is available on both the sync `Client` and the `AsyncClient`:
@@ -250,7 +266,7 @@ with Client() as client:
         print("Rate limited, retry later")
 ```
 
-Retries are automatic for transient errors (408, 429, 5xx) on idempotent requests with exponential backoff and jitter. POST and PATCH requests are not retried. Configure with `max_retries`:
+Retries are automatic for transient errors with exponential backoff and jitter. Rate limit responses (429) are retried for all HTTP methods since the server rejects the request before execution. Other transient errors (408, 5xx) are retried only for idempotent methods (GET, PUT, DELETE, HEAD, OPTIONS). POST and PATCH requests are not retried on timeouts, connection errors, or server errors. Configure with `max_retries`:
 
 ```python
 client = Client(max_retries=5)  # default is 2
