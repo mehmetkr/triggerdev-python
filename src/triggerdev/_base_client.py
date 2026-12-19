@@ -32,6 +32,7 @@ from triggerdev._retry import (
     DEFAULT_MAX_RETRIES,
     calculate_retry_delay,
     is_retryable_method,
+    is_retryable_request,
     should_retry_status,
 )
 
@@ -79,7 +80,9 @@ class BaseClient:
             )
         self.api_key = resolved_key
 
-        resolved_url = base_url or os.environ.get("TRIGGER_DEV_BASE_URL", DEFAULT_BASE_URL)
+        resolved_url = (
+            base_url or os.environ.get("TRIGGER_API_URL") or os.environ.get("TRIGGER_DEV_BASE_URL") or DEFAULT_BASE_URL
+        )
         self.base_url = resolved_url.rstrip("/")
 
         if timeout is None:
@@ -199,7 +202,7 @@ class BaseClient:
             if (
                 not response.is_success
                 and should_retry_status(response.status_code)
-                and is_retryable_method(method)
+                and is_retryable_request(method, response.status_code)
                 and attempt < retries
             ):
                 retry_after = self._make_status_error(response).retry_after
@@ -306,7 +309,9 @@ class AsyncBaseClient:
             )
         self.api_key = resolved_key
 
-        resolved_url = base_url or os.environ.get("TRIGGER_DEV_BASE_URL", DEFAULT_BASE_URL)
+        resolved_url = (
+            base_url or os.environ.get("TRIGGER_API_URL") or os.environ.get("TRIGGER_DEV_BASE_URL") or DEFAULT_BASE_URL
+        )
         self.base_url = resolved_url.rstrip("/")
 
         if timeout is None:
@@ -426,7 +431,7 @@ class AsyncBaseClient:
             if (
                 not response.is_success
                 and should_retry_status(response.status_code)
-                and is_retryable_method(method)
+                and is_retryable_request(method, response.status_code)
                 and attempt < retries
             ):
                 retry_after = self._make_status_error(response).retry_after

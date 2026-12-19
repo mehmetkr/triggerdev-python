@@ -5,6 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+### Added
+
+- `TRIGGER_API_URL` environment variable for configuring the API base URL, matching the official Trigger.dev ecosystem convention. `TRIGGER_DEV_BASE_URL` continues to work as a fallback.
+- Rate limit responses (429) are now retried for all HTTP methods, including POST and PATCH, since 429 indicates the server rejected the request before execution.
+
+### Changed
+
+- README: added self-hosted configuration section, updated retry behavior documentation.
+
 ## [1.0.1] - 2026-12-18
 
 ### Fixed
@@ -113,7 +124,8 @@ Initial release of the Trigger.dev Python SDK.
 - 101 unit tests across client, exceptions, and all resource endpoints
 - `py.typed` marker for PEP 561 compliance
 
-[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/mehmetkr/triggerdev-python/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/mehmetkr/triggerdev-python/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/mehmetkr/triggerdev-python/compare/v0.2.0...v0.3.0
