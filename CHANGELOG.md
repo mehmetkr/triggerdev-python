@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
+### Added
+
+- Flat keyword arguments for request body methods: `waitpoints.create_token()`, `waitpoints.complete_token()`, `sessions.create()`, `sessions.update()`, `sessions.close()`, and `webhooks.create_waiter()` now accept flat kwargs as an alternative to constructing a Pydantic model. The original `body=` parameter continues to work. Passing both raises `ValueError`.
+- `runs.poll()` convenience method (sync and async) that polls a run until it reaches a terminal status, with configurable `interval` and `poll_timeout` parameters.
+- `PollingTimeoutError` exception raised when `runs.poll()` exceeds its time budget, with structured `run_id`, `status`, and `elapsed` attributes.
+- `TERMINAL_STATUSES` frozenset in `triggerdev.resources.runs` for programmatic access to all terminal run statuses.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

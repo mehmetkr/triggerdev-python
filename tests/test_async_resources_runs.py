@@ -5,9 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 import httpx2
+import pytest
 import respx
 
 from triggerdev import AsyncClient
+from triggerdev._exceptions import PollingTimeoutError
 from triggerdev._pagination import AsyncCursorPage
 from triggerdev.types.runs import RetrieveRunResponse
 
@@ -191,3 +193,49 @@ class TestAsyncRunsAddTags:
         async with AsyncClient(api_key="sk_test") as client:
             result = await client.runs.add_tags("run_1234", tags=["tag1", "tag2"])
         assert "Successfully" in result.message
+
+
+def _run_response(status: str) -> dict[str, Any]:
+    return {
+        "id": "run_1234",
+        "status": status,
+        "taskIdentifier": "my-task",
+        "createdAt": "2024-01-01T00:00:00Z",
+        "updatedAt": "2024-01-01T00:01:00Z",
+        "isTest": False,
+        "attempts": [],
+    }
+
+
+class TestAsyncRunsPoll:
+    @respx.mock
+    async def test_returns_immediately_on_terminal_status(self) -> None:
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(200, json=_run_response("COMPLETED"))
+        )
+        async with AsyncClient(api_key="sk_test") as client:
+            result = await client.runs.poll("run_1234")
+        assert isinstance(result, RetrieveRunResponse)
+        assert result.status == "COMPLETED"
+
+    @respx.mock
+    async def test_polls_until_terminal(self) -> None:
+        responses = [
+            httpx2.Response(200, json=_run_response("EXECUTING")),
+            httpx2.Response(200, json=_run_response("COMPLETED")),
+        ]
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(side_effect=responses)
+        async with AsyncClient(api_key="sk_test") as client:
+            result = await client.runs.poll("run_1234", interval=0.01)
+        assert result.status == "COMPLETED"
+
+    @respx.mock
+    async def test_raises_on_timeout(self) -> None:
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(200, json=_run_response("QUEUED"))
+        )
+        with pytest.raises(PollingTimeoutError) as exc_info:
+            async with AsyncClient(api_key="sk_test") as client:
+                await client.runs.poll("run_1234", interval=0.01, poll_timeout=0.05)
+        assert exc_info.value.run_id == "run_1234"
+        assert exc_info.value.status == "QUEUED"
