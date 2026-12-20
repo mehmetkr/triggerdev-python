@@ -44,6 +44,9 @@ async with AsyncClient(api_key="tr_dev_...") as client:
 
 ## Guides
 
+- [Configuration](guides/configuration.md): authentication, base URL, timeouts, retries
+- [Retries](guides/retries.md): automatic retry policy, backoff algorithm, configuration
+- [Error Handling](guides/error-handling.md): exception hierarchy, status code mapping, catching errors
 - [Versioning and Python support](https://github.com/mehmetkr/triggerdev-python/blob/main/VERSIONING.md)
 - [Migration guide](https://github.com/mehmetkr/triggerdev-python/blob/main/MIGRATION.md)
 - [Examples](https://github.com/mehmetkr/triggerdev-python/tree/main/examples)
