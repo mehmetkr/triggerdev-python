@@ -57,6 +57,10 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Guides:
+    - Configuration: guides/configuration.md
+    - Retries: guides/retries.md
+    - Error Handling: guides/error-handling.md
   - API Reference:
     - Client: reference/client.md
     - Resources:
