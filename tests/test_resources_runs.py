@@ -9,7 +9,7 @@ import httpx2
 import pytest
 import respx
 
-from triggerdev._exceptions import NotFoundError
+from triggerdev._exceptions import NotFoundError, PollingTimeoutError
 from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.runs import (
     RetrieveRunResponse,
@@ -357,3 +357,83 @@ class TestRunsTrace:
         result = client.runs.trace_paged("run_1234", page_size=1000)
         assert isinstance(result, dict)
         assert "data" in result
+
+
+def _run_response(status: str) -> dict[str, Any]:
+    return {
+        "id": "run_1234",
+        "status": status,
+        "taskIdentifier": "my-task",
+        "createdAt": "2024-01-01T00:00:00Z",
+        "updatedAt": "2024-01-01T00:01:00Z",
+        "isTest": False,
+        "attempts": [],
+    }
+
+
+class TestRunsPoll:
+    @respx.mock
+    def test_returns_immediately_on_terminal_status(self, client: Client) -> None:
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(200, json=_run_response("COMPLETED"))
+        )
+        result = client.runs.poll("run_1234")
+        assert isinstance(result, RetrieveRunResponse)
+        assert result.status == "COMPLETED"
+
+    @respx.mock
+    def test_polls_until_terminal(self, client: Client) -> None:
+        responses = [
+            httpx2.Response(200, json=_run_response("EXECUTING")),
+            httpx2.Response(200, json=_run_response("EXECUTING")),
+            httpx2.Response(200, json=_run_response("COMPLETED")),
+        ]
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(side_effect=responses)
+        result = client.runs.poll("run_1234", interval=0.01)
+        assert result.status == "COMPLETED"
+
+    @respx.mock
+    def test_raises_on_timeout(self, client: Client) -> None:
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(200, json=_run_response("QUEUED"))
+        )
+        with pytest.raises(PollingTimeoutError) as exc_info:
+            client.runs.poll("run_1234", interval=0.01, poll_timeout=0.05)
+        assert exc_info.value.run_id == "run_1234"
+        assert exc_info.value.status == "QUEUED"
+
+    @respx.mock
+    def test_propagates_api_errors(self, client: Client) -> None:
+        respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+            return_value=httpx2.Response(404, json={"error": "not found"})
+        )
+        with pytest.raises(NotFoundError):
+            client.runs.poll("run_1234")
+
+    @respx.mock
+    def test_all_terminal_statuses(self, client: Client) -> None:
+        from triggerdev.resources.runs import TERMINAL_STATUSES
+
+        for status in TERMINAL_STATUSES:
+            respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(
+                return_value=httpx2.Response(200, json=_run_response(status))
+            )
+            result = client.runs.poll("run_1234")
+            assert result.status == status
+            respx.clear()
+
+    @respx.mock
+    def test_non_terminal_statuses_keep_polling(self, client: Client) -> None:
+        from triggerdev.resources.runs import TERMINAL_STATUSES
+
+        non_terminal = {"PENDING_VERSION", "DELAYED", "QUEUED", "EXECUTING", "REATTEMPTING", "FROZEN"}
+        for status in non_terminal:
+            assert status not in TERMINAL_STATUSES
+            responses = [
+                httpx2.Response(200, json=_run_response(status)),
+                httpx2.Response(200, json=_run_response("COMPLETED")),
+            ]
+            respx.get("https://api.trigger.dev/api/v3/runs/run_1234").mock(side_effect=responses)
+            result = client.runs.poll("run_1234", interval=0.01)
+            assert result.status == "COMPLETED"
+            respx.clear()
