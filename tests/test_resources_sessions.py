@@ -122,6 +122,59 @@ class TestSessionsUpdate:
         assert sent["tags"] == ["new-tag"]
 
 
+class TestSessionsCreateFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_correct_body(self, client: Client) -> None:
+        route = respx.post("https://api.trigger.dev/api/v1/sessions").mock(
+            return_value=httpx2.Response(200, json=CREATED_SESSION_JSON)
+        )
+        config = SessionTriggerConfig(base_payload={"key": "val"})
+        result = client.sessions.create(
+            type="SEQUENCE",
+            task_identifier="my-task",
+            trigger_config=config,
+            tags=["t1"],
+        )
+        assert isinstance(result, CreatedSessionResponseBody)
+        sent = json.loads(route.calls[0].request.content)
+        assert sent["type"] == "SEQUENCE"
+        assert sent["taskIdentifier"] == "my-task"
+        assert sent["triggerConfig"]["basePayload"] == {"key": "val"}
+        assert sent["tags"] == ["t1"]
+
+    def test_body_and_kwargs_raises_value_error(self, client: Client) -> None:
+        body = CreateSessionRequestBody(
+            type="SEQUENCE",
+            task_identifier="my-task",
+            trigger_config=SessionTriggerConfig(base_payload={}),
+        )
+        with pytest.raises(ValueError, match="Cannot pass both"):
+            client.sessions.create(body=body, type="OTHER")
+
+
+class TestSessionsUpdateFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_correct_body(self, client: Client) -> None:
+        route = respx.patch("https://api.trigger.dev/api/v1/sessions/session_1234").mock(
+            return_value=httpx2.Response(200, json=SESSION_JSON)
+        )
+        client.sessions.update("session_1234", tags=["new-tag"], external_id="ext-1")
+        sent = json.loads(route.calls[0].request.content)
+        assert sent["tags"] == ["new-tag"]
+        assert sent["externalId"] == "ext-1"
+
+
+class TestSessionsCloseFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_reason(self, client: Client) -> None:
+        route = respx.post("https://api.trigger.dev/api/v1/sessions/session_1234/close").mock(
+            return_value=httpx2.Response(200, json=SESSION_JSON)
+        )
+        client.sessions.close("session_1234", reason="done")
+        sent = json.loads(route.calls[0].request.content)
+        assert sent["reason"] == "done"
+
+
 class TestSessionsClose:
     @respx.mock
     def test_close(self, client: Client) -> None:
