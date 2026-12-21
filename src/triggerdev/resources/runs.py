@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import time
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from triggerdev._base_client import RAW, AsyncAPIResource, SyncAPIResource
+from triggerdev._exceptions import PollingTimeoutError
 from triggerdev._pagination import AsyncCursorPage, SyncCursorPage
 from triggerdev._url import quote
 from triggerdev.types.runs import (
@@ -24,6 +27,18 @@ if TYPE_CHECKING:
     import httpx2
 
     from triggerdev.types.shared import TTL, Machine, RunTags
+
+TERMINAL_STATUSES: frozenset[str] = frozenset(
+    {
+        "COMPLETED",
+        "CANCELED",
+        "FAILED",
+        "CRASHED",
+        "INTERRUPTED",
+        "SYSTEM_FAILURE",
+        "EXPIRED",
+    }
+)
 
 
 def _build_runs_filter_params(
@@ -478,6 +493,40 @@ class Runs(SyncAPIResource):
             timeout=timeout,
         )
 
+    def poll(
+        self,
+        run_id: str,
+        *,
+        interval: float = 1.0,
+        poll_timeout: float = 300.0,
+    ) -> RetrieveRunResponse:
+        """Poll a run until it reaches a terminal status.
+
+        Args:
+            run_id: The run identifier.
+            interval: Seconds between polls.
+            poll_timeout: Maximum seconds to poll before raising.
+
+        Returns:
+            The run in a terminal state.
+
+        Raises:
+            PollingTimeoutError: If poll_timeout is exceeded.
+        """
+        start = time.monotonic()
+        while True:
+            response = self.retrieve(run_id)
+            if response.status in TERMINAL_STATUSES:
+                return response
+            elapsed = time.monotonic() - start
+            if elapsed + interval > poll_timeout:
+                raise PollingTimeoutError(
+                    run_id=run_id,
+                    status=response.status,
+                    elapsed=elapsed,
+                )
+            time.sleep(interval)
+
 
 class AsyncRuns(AsyncAPIResource):
     """Async methods for managing runs."""
@@ -874,3 +923,37 @@ class AsyncRuns(AsyncAPIResource):
             body={"tags": tag_list},
             timeout=timeout,
         )
+
+    async def poll(
+        self,
+        run_id: str,
+        *,
+        interval: float = 1.0,
+        poll_timeout: float = 300.0,
+    ) -> RetrieveRunResponse:
+        """Poll a run until it reaches a terminal status.
+
+        Args:
+            run_id: The run identifier.
+            interval: Seconds between polls.
+            poll_timeout: Maximum seconds to poll before raising.
+
+        Returns:
+            The run in a terminal state.
+
+        Raises:
+            PollingTimeoutError: If poll_timeout is exceeded.
+        """
+        start = time.monotonic()
+        while True:
+            response = await self.retrieve(run_id)
+            if response.status in TERMINAL_STATUSES:
+                return response
+            elapsed = time.monotonic() - start
+            if elapsed + interval > poll_timeout:
+                raise PollingTimeoutError(
+                    run_id=run_id,
+                    status=response.status,
+                    elapsed=elapsed,
+                )
+            await asyncio.sleep(interval)

@@ -153,6 +153,16 @@ class SessionExpiredError(BadRequestError):
     """The session has expired."""
 
 
+class PollingTimeoutError(TriggerDevError):
+    """Polling loop exceeded its time budget."""
+
+    def __init__(self, *, run_id: str, status: str, elapsed: float) -> None:
+        self.run_id = run_id
+        self.status = status
+        self.elapsed = elapsed
+        super().__init__(f"Polling timed out after {elapsed}s. Run {run_id} last status: {status}.")
+
+
 __all__ = [
     "APIConnectionError",
     "APIError",
@@ -166,6 +176,7 @@ __all__ = [
     "InternalServerError",
     "NotFoundError",
     "PermissionDeniedError",
+    "PollingTimeoutError",
     "RateLimitError",
     "ServiceUnavailableError",
     "SessionClosedError",
