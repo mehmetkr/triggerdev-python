@@ -6,6 +6,7 @@ import json
 from typing import TYPE_CHECKING
 
 import httpx2
+import pytest
 import respx
 
 from triggerdev._pagination import SyncCursorPage
@@ -158,6 +159,34 @@ class TestWebhooksCreateWaiter:
         sent = json.loads(route.calls[0].request.read())
         assert sent["timeout"] == "PT30S"
         assert route.called
+
+
+class TestWebhooksCreateWaiterFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_correct_body(self, client: Client) -> None:
+        waiter_json = {"id": "waiter_1234", "expiresAt": "2024-01-02T00:00:00Z", "isCached": False}
+        route = respx.post("https://api.trigger.dev/api/v1/webhooks/endpoints/ep_1234/waiters").mock(
+            return_value=httpx2.Response(200, json=waiter_json)
+        )
+        result = client.webhooks.create_waiter(
+            "ep_1234",
+            waiter_timeout="PT60S",
+            match={"event": "push"},
+            idempotency_key="idem-1",
+        )
+        assert isinstance(result, CreateWebhookWaiterResponse)
+        sent = json.loads(route.calls[0].request.content)
+        assert sent["timeout"] == "PT60S"
+        assert sent["match"] == {"event": "push"}
+        assert sent["idempotencyKey"] == "idem-1"
+
+    def test_body_and_kwargs_raises_value_error(self, client: Client) -> None:
+        with pytest.raises(ValueError, match="Cannot pass both"):
+            client.webhooks.create_waiter(
+                "ep_1234",
+                body=CreateWebhookWaiterRequest(timeout="PT30S"),
+                waiter_timeout="PT60S",
+            )
 
 
 class TestWebhooksCancelWaiter:

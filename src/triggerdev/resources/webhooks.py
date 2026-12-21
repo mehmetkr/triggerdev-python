@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 if TYPE_CHECKING:
     import httpx2
@@ -61,6 +61,39 @@ def _build_deliveries_filter_params(
         params["page[before]"] = cursor_before
 
     return params
+
+
+def _resolve_create_waiter_body(
+    body: CreateWebhookWaiterRequest | None,
+    match: dict[str, Any] | None,
+    filter: str | None,  # noqa: A002
+    waiter_timeout: str | None,
+    tags: str | _List[str] | None,
+    idempotency_key: str | None,
+    idempotency_key_ttl: str | None,
+) -> dict[str, Any]:
+    kwarg_vals = (match, filter, waiter_timeout, tags, idempotency_key, idempotency_key_ttl)
+    has_kwargs = any(v is not None for v in kwarg_vals)
+    if body is not None and has_kwargs:
+        raise ValueError("Cannot pass both 'body' and flat keyword arguments.")
+    if body is not None:
+        return body.model_dump(by_alias=True, exclude_none=True)
+    if has_kwargs:
+        raw: dict[str, Any] = {}
+        if match is not None:
+            raw["match"] = match
+        if filter is not None:
+            raw["filter"] = filter
+        if waiter_timeout is not None:
+            raw["timeout"] = waiter_timeout
+        if tags is not None:
+            raw["tags"] = tags
+        if idempotency_key is not None:
+            raw["idempotencyKey"] = idempotency_key
+        if idempotency_key_ttl is not None:
+            raw["idempotencyKeyTTL"] = idempotency_key_ttl
+        return CreateWebhookWaiterRequest.model_validate(raw).model_dump(by_alias=True, exclude_none=True)
+    return CreateWebhookWaiterRequest().model_dump(by_alias=True, exclude_none=True)
 
 
 class Webhooks(SyncAPIResource):
@@ -216,28 +249,75 @@ class Webhooks(SyncAPIResource):
             timeout=timeout,
         )
 
+    @overload
     def create_waiter(
         self,
         endpoint_id: str,
         *,
         body: CreateWebhookWaiterRequest,
         timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWebhookWaiterResponse: ...
+
+    @overload
+    def create_waiter(
+        self,
+        endpoint_id: str,
+        *,
+        match: dict[str, Any] | None = None,
+        filter: str | None = None,
+        waiter_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWebhookWaiterResponse: ...
+
+    def create_waiter(
+        self,
+        endpoint_id: str,
+        *,
+        body: CreateWebhookWaiterRequest | None = None,
+        match: dict[str, Any] | None = None,
+        filter: str | None = None,  # noqa: A002
+        waiter_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWebhookWaiterResponse:
         """Create a webhook waiter on an endpoint.
+
+        Can be called with a body model or flat keyword arguments:
+            create_waiter("ep_id", body=CreateWebhookWaiterRequest(...))
+            create_waiter("ep_id", match={"type": "order"}, waiter_timeout="30s")
+
+        The ``waiter_timeout`` kwarg maps to the API's ``timeout`` field.
 
         Args:
             endpoint_id: The endpoint identifier.
             body: The waiter creation request body.
+            match: Match criteria for filtering webhooks.
+            filter: Filter expression.
+            waiter_timeout: Timeout for the waiter (maps to API ``timeout``).
+            tags: Tags to attach.
+            idempotency_key: Idempotency key.
+            idempotency_key_ttl: TTL for the idempotency key.
             timeout: Override the client-level timeout for this request.
-
-        Returns:
-            The created webhook waiter.
         """
+        resolved = _resolve_create_waiter_body(
+            body,
+            match,
+            filter,
+            waiter_timeout,
+            tags,
+            idempotency_key,
+            idempotency_key_ttl,
+        )
         return self._request(
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True),
+            body=resolved,
             timeout=timeout,
         )
 
@@ -528,28 +608,75 @@ class AsyncWebhooks(AsyncAPIResource):
             timeout=timeout,
         )
 
+    @overload
     async def create_waiter(
         self,
         endpoint_id: str,
         *,
         body: CreateWebhookWaiterRequest,
         timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWebhookWaiterResponse: ...
+
+    @overload
+    async def create_waiter(
+        self,
+        endpoint_id: str,
+        *,
+        match: dict[str, Any] | None = None,
+        filter: str | None = None,
+        waiter_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWebhookWaiterResponse: ...
+
+    async def create_waiter(
+        self,
+        endpoint_id: str,
+        *,
+        body: CreateWebhookWaiterRequest | None = None,
+        match: dict[str, Any] | None = None,
+        filter: str | None = None,  # noqa: A002
+        waiter_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWebhookWaiterResponse:
         """Create a webhook waiter on an endpoint.
+
+        Can be called with a body model or flat keyword arguments:
+            await create_waiter("ep_id", body=CreateWebhookWaiterRequest(...))
+            await create_waiter("ep_id", match={"type": "order"}, waiter_timeout="30s")
+
+        The ``waiter_timeout`` kwarg maps to the API's ``timeout`` field.
 
         Args:
             endpoint_id: The endpoint identifier.
             body: The waiter creation request body.
+            match: Match criteria for filtering webhooks.
+            filter: Filter expression.
+            waiter_timeout: Timeout for the waiter (maps to API ``timeout``).
+            tags: Tags to attach.
+            idempotency_key: Idempotency key.
+            idempotency_key_ttl: TTL for the idempotency key.
             timeout: Override the client-level timeout for this request.
-
-        Returns:
-            The created webhook waiter.
         """
+        resolved = _resolve_create_waiter_body(
+            body,
+            match,
+            filter,
+            waiter_timeout,
+            tags,
+            idempotency_key,
+            idempotency_key_ttl,
+        )
         return await self._request(
             "POST",
             f"/api/v1/webhooks/endpoints/{quote(endpoint_id)}/waiters",
             cast_to=CreateWebhookWaiterResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True),
+            body=resolved,
             timeout=timeout,
         )
 
