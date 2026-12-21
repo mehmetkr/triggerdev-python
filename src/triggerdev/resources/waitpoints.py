@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 if TYPE_CHECKING:
     import httpx2
@@ -61,29 +61,89 @@ def _build_waitpoints_filter_params(
     return params
 
 
+def _resolve_create_token_body(
+    body: CreateWaitpointTokenRequest | None,
+    idempotency_key: str | None,
+    idempotency_key_ttl: str | None,
+    token_timeout: str | None,
+    tags: str | _List[str] | None,
+) -> dict[str, Any] | None:
+    has_kwargs = any(v is not None for v in (idempotency_key, idempotency_key_ttl, token_timeout, tags))
+    if body is not None and has_kwargs:
+        raise ValueError("Cannot pass both 'body' and flat keyword arguments.")
+    if body is not None:
+        return body.model_dump(by_alias=True, exclude_none=True)
+    if has_kwargs:
+        raw: dict[str, Any] = {}
+        if idempotency_key is not None:
+            raw["idempotencyKey"] = idempotency_key
+        if idempotency_key_ttl is not None:
+            raw["idempotencyKeyTTL"] = idempotency_key_ttl
+        if token_timeout is not None:
+            raw["timeout"] = token_timeout
+        if tags is not None:
+            raw["tags"] = tags
+        return CreateWaitpointTokenRequest.model_validate(raw).model_dump(by_alias=True, exclude_none=True)
+    return None
+
+
+_COMPLETE_DATA_SENTINEL = object()
+
+
 class Waitpoints(SyncAPIResource):
     """Methods for managing waitpoint tokens."""
+
+    @overload
+    def create_token(
+        self,
+        *,
+        body: CreateWaitpointTokenRequest,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWaitpointTokenResponse: ...
+
+    @overload
+    def create_token(
+        self,
+        *,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        token_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWaitpointTokenResponse: ...
 
     def create_token(
         self,
         *,
         body: CreateWaitpointTokenRequest | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        token_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
         timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWaitpointTokenResponse:
         """Create a waitpoint token.
 
-        Args:
-            body: Optional token creation request body.
-            timeout: Override the client-level timeout for this request.
+        Can be called with a body model or flat keyword arguments:
+            create_token(body=CreateWaitpointTokenRequest(...))
+            create_token(idempotency_key="key", token_timeout="30s")
 
-        Returns:
-            The created waitpoint token response.
+        The ``token_timeout`` kwarg maps to the API's ``timeout`` field.
+
+        Args:
+            body: Token creation request body.
+            idempotency_key: Idempotency key for the token.
+            idempotency_key_ttl: TTL for the idempotency key.
+            token_timeout: Timeout duration for the token (maps to API ``timeout``).
+            tags: Tags to attach to the token.
+            timeout: Override the client-level timeout for this request.
         """
+        resolved = _resolve_create_token_body(body, idempotency_key, idempotency_key_ttl, token_timeout, tags)
         return self._request(
             "POST",
             "/api/v1/waitpoints/tokens",
             cast_to=CreateWaitpointTokenResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            body=resolved,
             timeout=timeout,
         )
 
@@ -180,28 +240,58 @@ class Waitpoints(SyncAPIResource):
             timeout=timeout,
         )
 
+    @overload
+    def complete_token(
+        self,
+        waitpoint_id: str,
+        *,
+        body: CompleteWaitpointTokenRequest,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CompleteWaitpointTokenResponse: ...
+
+    @overload
+    def complete_token(
+        self,
+        waitpoint_id: str,
+        *,
+        data: Any = ...,  # noqa: ANN401
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CompleteWaitpointTokenResponse: ...
+
     def complete_token(
         self,
         waitpoint_id: str,
         *,
         body: CompleteWaitpointTokenRequest | None = None,
+        data: Any = _COMPLETE_DATA_SENTINEL,
         timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token.
 
+        Can be called with a body model or flat keyword arguments:
+            complete_token("wp_id", body=CompleteWaitpointTokenRequest(data=...))
+            complete_token("wp_id", data={"result": 42})
+
         Args:
             waitpoint_id: The waitpoint token identifier.
-            body: Optional completion request body.
+            body: Completion request body.
+            data: Data payload to send (flat kwarg alternative).
             timeout: Override the client-level timeout for this request.
-
-        Returns:
-            The completion response.
         """
+        has_kwargs = data is not _COMPLETE_DATA_SENTINEL
+        if body is not None and has_kwargs:
+            raise ValueError("Cannot pass both 'body' and flat keyword arguments.")
+        if body is not None:
+            resolved = body.model_dump(by_alias=True, exclude_none=True)
+        elif has_kwargs:
+            resolved = CompleteWaitpointTokenRequest(data=data).model_dump(by_alias=True, exclude_none=True)
+        else:
+            resolved = None
         return self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            body=resolved,
             timeout=timeout,
         )
 
@@ -231,26 +321,57 @@ class Waitpoints(SyncAPIResource):
 class AsyncWaitpoints(AsyncAPIResource):
     """Async methods for managing waitpoint tokens."""
 
+    @overload
+    async def create_token(
+        self,
+        *,
+        body: CreateWaitpointTokenRequest,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWaitpointTokenResponse: ...
+
+    @overload
+    async def create_token(
+        self,
+        *,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        token_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CreateWaitpointTokenResponse: ...
+
     async def create_token(
         self,
         *,
         body: CreateWaitpointTokenRequest | None = None,
+        idempotency_key: str | None = None,
+        idempotency_key_ttl: str | None = None,
+        token_timeout: str | None = None,
+        tags: str | _List[str] | None = None,
         timeout: float | httpx2.Timeout | None = None,
     ) -> CreateWaitpointTokenResponse:
         """Create a waitpoint token.
 
-        Args:
-            body: Optional token creation request body.
-            timeout: Override the client-level timeout for this request.
+        Can be called with a body model or flat keyword arguments:
+            await create_token(body=CreateWaitpointTokenRequest(...))
+            await create_token(idempotency_key="key", token_timeout="30s")
 
-        Returns:
-            The created waitpoint token response.
+        The ``token_timeout`` kwarg maps to the API's ``timeout`` field.
+
+        Args:
+            body: Token creation request body.
+            idempotency_key: Idempotency key for the token.
+            idempotency_key_ttl: TTL for the idempotency key.
+            token_timeout: Timeout duration for the token (maps to API ``timeout``).
+            tags: Tags to attach to the token.
+            timeout: Override the client-level timeout for this request.
         """
+        resolved = _resolve_create_token_body(body, idempotency_key, idempotency_key_ttl, token_timeout, tags)
         return await self._request(
             "POST",
             "/api/v1/waitpoints/tokens",
             cast_to=CreateWaitpointTokenResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            body=resolved,
             timeout=timeout,
         )
 
@@ -347,28 +468,58 @@ class AsyncWaitpoints(AsyncAPIResource):
             timeout=timeout,
         )
 
+    @overload
+    async def complete_token(
+        self,
+        waitpoint_id: str,
+        *,
+        body: CompleteWaitpointTokenRequest,
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CompleteWaitpointTokenResponse: ...
+
+    @overload
+    async def complete_token(
+        self,
+        waitpoint_id: str,
+        *,
+        data: Any = ...,  # noqa: ANN401
+        timeout: float | httpx2.Timeout | None = None,
+    ) -> CompleteWaitpointTokenResponse: ...
+
     async def complete_token(
         self,
         waitpoint_id: str,
         *,
         body: CompleteWaitpointTokenRequest | None = None,
+        data: Any = _COMPLETE_DATA_SENTINEL,
         timeout: float | httpx2.Timeout | None = None,
     ) -> CompleteWaitpointTokenResponse:
         """Complete a waitpoint token.
 
+        Can be called with a body model or flat keyword arguments:
+            await complete_token("wp_id", body=CompleteWaitpointTokenRequest(data=...))
+            await complete_token("wp_id", data={"result": 42})
+
         Args:
             waitpoint_id: The waitpoint token identifier.
-            body: Optional completion request body.
+            body: Completion request body.
+            data: Data payload to send (flat kwarg alternative).
             timeout: Override the client-level timeout for this request.
-
-        Returns:
-            The completion response.
         """
+        has_kwargs = data is not _COMPLETE_DATA_SENTINEL
+        if body is not None and has_kwargs:
+            raise ValueError("Cannot pass both 'body' and flat keyword arguments.")
+        if body is not None:
+            resolved = body.model_dump(by_alias=True, exclude_none=True)
+        elif has_kwargs:
+            resolved = CompleteWaitpointTokenRequest(data=data).model_dump(by_alias=True, exclude_none=True)
+        else:
+            resolved = None
         return await self._request(
             "POST",
             f"/api/v1/waitpoints/tokens/{quote(waitpoint_id)}/complete",
             cast_to=CompleteWaitpointTokenResponse,
-            body=body.model_dump(by_alias=True, exclude_none=True) if body is not None else None,
+            body=resolved,
             timeout=timeout,
         )
 

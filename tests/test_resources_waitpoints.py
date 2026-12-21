@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 import httpx2
+import pytest
 import respx
 
 from triggerdev._pagination import SyncCursorPage
 from triggerdev.types.waitpoints import (
     CompleteWaitpointTokenResponse,
+    CreateWaitpointTokenRequest,
     CreateWaitpointTokenResponse,
     WaitpointTokenObject,
 )
@@ -105,6 +108,52 @@ class TestWaitpointsCompleteToken:
         result = client.waitpoints.complete_token("wp_1234")
         assert isinstance(result, CompleteWaitpointTokenResponse)
         assert route.called
+
+
+class TestWaitpointsCreateTokenFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_correct_body(self, client: Client) -> None:
+        route = respx.post("https://api.trigger.dev/api/v1/waitpoints/tokens").mock(
+            return_value=httpx2.Response(200, json=CREATE_TOKEN_JSON)
+        )
+        client.waitpoints.create_token(
+            idempotency_key="key-1",
+            idempotency_key_ttl="1h",
+            token_timeout="30s",
+            tags=["t1", "t2"],
+        )
+        body = json.loads(route.calls[0].request.content)
+        assert body["idempotencyKey"] == "key-1"
+        assert body["idempotencyKeyTTL"] == "1h"
+        assert body["timeout"] == "30s"
+        assert body["tags"] == ["t1", "t2"]
+
+    @respx.mock
+    def test_body_model_still_works(self, client: Client) -> None:
+        route = respx.post("https://api.trigger.dev/api/v1/waitpoints/tokens").mock(
+            return_value=httpx2.Response(200, json=CREATE_TOKEN_JSON)
+        )
+        client.waitpoints.create_token(body=CreateWaitpointTokenRequest(idempotency_key="key-2"))
+        body = json.loads(route.calls[0].request.content)
+        assert body["idempotencyKey"] == "key-2"
+
+    def test_body_and_kwargs_raises_value_error(self, client: Client) -> None:
+        with pytest.raises(ValueError, match="Cannot pass both"):
+            client.waitpoints.create_token(
+                body=CreateWaitpointTokenRequest(idempotency_key="key"),
+                idempotency_key="other-key",
+            )
+
+
+class TestWaitpointsCompleteTokenFlatKwargs:
+    @respx.mock
+    def test_flat_kwargs_sends_data(self, client: Client) -> None:
+        route = respx.post("https://api.trigger.dev/api/v1/waitpoints/tokens/wp_1234/complete").mock(
+            return_value=httpx2.Response(200, json=COMPLETE_TOKEN_JSON)
+        )
+        client.waitpoints.complete_token("wp_1234", data={"result": 42})
+        body = json.loads(route.calls[0].request.content)
+        assert body["data"] == {"result": 42}
 
 
 class TestWaitpointsRetrieveToken:
