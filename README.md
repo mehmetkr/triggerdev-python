@@ -113,6 +113,10 @@ with Client() as client:
     # Retrieve a specific run
     run = client.runs.retrieve("run_1234")
     print(run.task_identifier)
+
+    # Poll a run until it reaches a terminal status
+    run = client.runs.poll("run_1234", interval=2.0, poll_timeout=60.0)
+    print(f"Final status: {run.status}")
 ```
 
 ### Manage schedules
@@ -134,15 +138,13 @@ with Client() as client:
 
 ```python
 from triggerdev import Client
-from triggerdev.types.sessions import CreateSessionRequestBody
 
 with Client() as client:
-    # Create a session
+    # Create a session with flat kwargs
     session = client.sessions.create(
-        body=CreateSessionRequestBody(
-            task_identifier="my-task",
-            payload={"key": "value"},
-        ),
+        task_identifier="my-task",
+        type="SEQUENCE",
+        tags=["demo"],
     )
     print(session.run_id)
 
@@ -277,7 +279,7 @@ client = Client(max_retries=5)  # default is 2
 | Resource | Operations | Methods |
 |---|---|---|
 | Tasks | 3 | trigger, batch_trigger, batch_trigger_multi |
-| Runs | 11 | list, retrieve, result, replay, cancel, reschedule, update_metadata, add_tags, events, trace, trace_paged |
+| Runs | 12 | list, retrieve, result, replay, cancel, reschedule, update_metadata, add_tags, events, trace, trace_paged, poll |
 | Schedules | 8 | list, create, retrieve, update, delete, activate, deactivate, timezones |
 | Sessions | 5 | create, list, retrieve, update, close |
 | Batches | 2 | retrieve, results |
