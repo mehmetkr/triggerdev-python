@@ -18,6 +18,7 @@ from triggerdev._exceptions import (
     InternalServerError,
     NotFoundError,
     PermissionDeniedError,
+    PollingTimeoutError,
     RateLimitError,
     ServiceUnavailableError,
     TriggerDevError,
@@ -190,3 +191,26 @@ class TestCatchPatterns:
         err = ServiceUnavailableError("unavailable", response=resp, body=None)
         with pytest.raises(InternalServerError):
             raise err
+
+
+class TestPollingTimeoutError:
+    def test_inherits_from_trigger_dev_error(self) -> None:
+        err = PollingTimeoutError(run_id="run_1", status="EXECUTING", elapsed=10.0)
+        assert isinstance(err, TriggerDevError)
+
+    def test_stores_attributes(self) -> None:
+        err = PollingTimeoutError(run_id="run_abc", status="QUEUED", elapsed=300.5)
+        assert err.run_id == "run_abc"
+        assert err.status == "QUEUED"
+        assert err.elapsed == 300.5
+
+    def test_message_includes_details(self) -> None:
+        err = PollingTimeoutError(run_id="run_1", status="EXECUTING", elapsed=300.0)
+        msg = str(err)
+        assert "run_1" in msg
+        assert "EXECUTING" in msg
+        assert "300.0" in msg
+
+    def test_catchable_as_trigger_dev_error(self) -> None:
+        with pytest.raises(TriggerDevError):
+            raise PollingTimeoutError(run_id="run_1", status="DELAYED", elapsed=5.0)
