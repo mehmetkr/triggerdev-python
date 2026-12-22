@@ -23,10 +23,12 @@ TriggerDevError
 │   │       └── ServiceUnavailableError (503)
 │   └── APIConnectionError
 │       └── APITimeoutError
+├── PollingTimeoutError
 └── StreamingError
 ```
 
 `SessionClosedError` and `SessionExpiredError` are raised by sessions resource methods when the session is in an invalid state.
+`PollingTimeoutError` is raised by `runs.poll()` when the poll budget is exceeded, with `run_id`, `status`, and `elapsed` attributes.
 
 ## Status code mapping
 
